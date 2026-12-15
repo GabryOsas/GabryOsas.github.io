@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Accelero?">
+<meta name="theme-color" content="#1c1c1e">
+<title>Accelero o no?</title>
+<style>
+:root{--bg:#1c1c1e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);height:100%}
+html[data-s="acc"]{background:#178a47}
+html[data-s="dec"]{background:#c9302c}
+body{margin:0;min-height:100dvh;color:#fff;font-family:-apple-system,system-ui,"SF Pro Text",Helvetica,Arial,sans-serif;
+  display:flex;flex-direction:column;overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;
+  padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+#phase{font-size:.95rem;letter-spacing:.04em;text-transform:uppercase;opacity:.75;min-height:1.4em;text-align:center}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:0}
+#label{font-weight:800;line-height:1.05;font-size:clamp(2rem,min(11vw,15vh),5rem);letter-spacing:.01em}
+#label.small{font-size:clamp(1.7rem,min(8.5vw,12vh),3.4rem)}
+#sub{font-size:1.1rem;line-height:1.35;opacity:.85;max-width:30em}
+#value{font-weight:700;font-variant-numeric:tabular-nums;font-size:clamp(2.5rem,min(16vw,20vh),7rem);min-height:1.1em}
+#value small{font-size:.28em;font-weight:600;opacity:.8;margin-left:.3em}
+.gauge{position:relative;height:16px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0 16px;visibility:hidden}
+.gauge.on{visibility:visible}
+.gauge i{position:absolute;top:0;bottom:0;width:50%;background:#fff;transform:scaleX(0)}
+#gp{left:50%;transform-origin:left center}
+#gn{right:50%;transform-origin:right center}
+.gauge b{position:absolute;left:calc(50% - 1px);top:0;bottom:0;width:2px;background:rgba(0,0,0,.45)}
+#msg{min-height:1.4em;text-align:center;font-size:.95rem;opacity:.9;margin-bottom:10px}
+button{font:inherit;border:0;border-radius:16px;padding:14px 18px;min-height:52px;background:rgba(255,255,255,.2);color:#fff;font-weight:600;font-size:1.05rem}
+button:active{opacity:.65}
+button.big{background:#fff;color:#111;font-size:1.25rem;width:100%}
+#tools{display:flex;gap:10px;margin-bottom:12px}
+#tools button{flex:1}
+#thrBox{display:block;font-size:.95rem;opacity:.9}
+#thrBox input{width:100%;margin:8px 0 0;accent-color:#fff}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="phase"></div>
+
+<section class="center">
+  <div id="label">Accelero o no?</div>
+  <div id="sub">Fissa l'iPhone al veicolo (supporto o appoggiato bene) e premi Inizia. Ti dice in tempo reale se stai accelerando, frenando o andando a velocità costante. Usalo da passeggero, oppure fai guardare lo schermo a qualcun altro.</div>
+  <div id="value"></div>
+</section>
+
+<div class="gauge" id="gauge"><i id="gp"></i><i id="gn"></i><b></b></div>
+<div id="msg"></div>
+
+<div id="tools" hidden>
+  <button id="recal">Ricalibra</button>
+  <button id="flip">Inverti</button>
+</div>
+<label id="thrBox" hidden>Soglia di rilevamento: <output id="thrOut">0,5</output> m/s² (più bassa = più reattivo)
+  <input type="range" id="thr" min="0.2" max="1.5" step="0.05" value="0.5">
+</label>
+<button class="big" id="go">Inizia</button>
+
+<script>
+// ---------------------------------------------------------------- CORE-START
+// Rilevatore: tutto il calcolo e' qui, senza DOM, cosi' si puo' testare.
+// t in secondi, a = accelerazione senza gravita' (m/s^2), ag = accelerazione con gravita'.
+function createDetector(opts){
+  const o=Object.assign({thr:0.5,tau:0.08,tauLaunch:0.15,restTime:1.0,restMax:0.8,launchThr:0.7,launchTime:0.35},opts||{});
+  const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+  const norm=p=>{const n=Math.hypot(p[0],p[1],p[2])||1;return [p[0]/n,p[1]/n,p[2]/n];};
+  const lp=(dt,tau)=>1-Math.exp(-dt/tau);
+  let phase='rest',state='const',sign=1,last=null;
+  let mag=0,restT=0,gsum=[0,0,0];            // fase 1: telefono fermo -> direzione della gravita'
+  let g=null,s=[0,0,0],runT=0,runSum=[0,0,0]; // fase 2: prima spinta in avanti -> direzione di marcia
+  let f=null,v=0;                              // fase 3: accelerazione lungo la marcia, filtrata
+  function snap(){return {phase:phase,state:state,a:sign*v,restT:restT,g:g,f:f};}
+  function feed(t,a,ag){
+    const dt=last===null?1/60:Math.min(Math.max(t-last,0.001),0.1);
+    if(last===null)mag=Math.hypot(a[0],a[1],a[2]);
+    last=t;
+    if(phase==='rest'){
+      mag+=(Math.hypot(a[0],a[1],a[2])-mag)*lp(dt,0.2);
+      if(mag<o.restMax){
+        restT+=dt;gsum[0]+=ag[0]*dt;gsum[1]+=ag[1]*dt;gsum[2]+=ag[2]*dt;
+        if(restT>=o.restTime){g=norm(gsum);phase='launch';}
+      }else{restT=0;gsum=[0,0,0];}
+      return snap();
+    }
+    // componente orizzontale: tolgo la parte lungo la gravita' (buche, dossi)
+    const d=dot(a,g),h=[a[0]-d*g[0],a[1]-d*g[1],a[2]-d*g[2]];
+    if(phase==='launch'){
+      const k=lp(dt,o.tauLaunch);
+      s=[s[0]+(h[0]-s[0])*k,s[1]+(h[1]-s[1])*k,s[2]+(h[2]-s[2])*k];
+      const m=Math.hypot(s[0],s[1],s[2]);
+      if(m>o.launchThr){
+        runT+=dt;runSum=[runSum[0]+s[0]*dt,runSum[1]+s[1]*dt,runSum[2]+s[2]*dt];
+        if(runT>=o.launchTime){f=norm(runSum);v=dot(s,f);phase='live';state='const';}
+      }else if(m<o.launchThr*0.6){runT=0;runSum=[0,0,0];}
+      return snap();
+    }
+    v+=(dot(h,f)-v)*lp(dt,o.tau);
+    const x=sign*v,on=o.thr,off=o.thr*0.6;
+    if(state==='const'){if(x>on)state='acc';else if(x<-on)state='dec';}
+    else if(state==='acc'){if(x<off)state=x<-on?'dec':'const';}
+    else{if(x>-off)state=x>on?'acc':'const';}
+    return snap();
+  }
+  return {feed:feed,setThr:function(x){o.thr=x;},flip:function(){sign=-sign;}};
+}
+// ---------------------------------------------------------------- CORE-END
+
+(function(){
+  const $=id=>document.getElementById(id);
+  const root=document.documentElement,themeMeta=document.querySelector('meta[name="theme-color"]');
+  const el={phase:$('phase'),label:$('label'),sub:$('sub'),value:$('value'),gauge:$('gauge'),gp:$('gp'),gn:$('gn'),
+    msg:$('msg'),tools:$('tools'),thrBox:$('thrBox'),thr:$('thr'),thrOut:$('thrOut'),go:$('go')};
+  const LABELS={acc:'ACCELERANDO',dec:'FRENANDO',const:'COSTANTE'};
+  const COLORS={acc:'#178a47',dec:'#c9302c',idle:'#1c1c1e'};
+  let det=null,started=false,listening=false,snap=null,seq=0,drawn=-1,lastEvt=0,wl=null,thr=0.5,shownKey='';
+
+  function setScreen(s){
+    if(root.dataset.s!==s){root.dataset.s=s;if(themeMeta)themeMeta.setAttribute('content',COLORS[s]||COLORS.idle);}
+  }
+  function fmt(x){return (x>=0?'+':'−')+Math.abs(x).toFixed(1).replace('.',',');}
+
+  function onMotion(e){
+    const a=e.acceleration,ag=e.accelerationIncludingGravity;
+    if(!a||a.x==null||!ag||ag.x==null)return;
+    lastEvt=performance.now();
+    snap=det.feed(e.timeStamp/1000,[a.x,a.y,a.z],[ag.x,ag.y,ag.z]);
+    seq++;
+  }
+
+  function render(){
+    requestAnimationFrame(render);
+    if(seq===drawn||!snap)return;
+    drawn=seq;
+    if(snap.phase==='live'){
+      setScreen(snap.state);
+      el.label.textContent=LABELS[snap.state];
+      el.value.innerHTML=fmt(snap.a)+'<small>m/s²</small>';
+      el.gp.style.transform='scaleX('+Math.min(Math.max(snap.a/4,0),1)+')';
+      el.gn.style.transform='scaleX('+Math.min(Math.max(-snap.a/4,0),1)+')';
+    }
+  }
+
+  function showPhase(p){
+    if(shownKey===p)return;shownKey=p;
+    if(p==='rest'){
+      setScreen('idle');el.phase.textContent='Passo 1 di 2';
+      el.label.className='small';el.label.textContent='Tieni fermo il telefono';
+      el.sub.textContent='Il veicolo non deve accelerare. Ci vuole un secondo.';
+      el.value.textContent='';el.gauge.classList.remove('on');
+    }else if(p==='launch'){
+      el.phase.textContent='Passo 2 di 2';
+      el.label.textContent='Ora parti';
+      el.sub.textContent="Accelera in avanti con decisione per un paio di secondi: così capisco qual è la direzione di marcia.";
+    }else if(p==='live'){
+      el.phase.textContent='In ascolto';el.label.className='';
+      el.sub.textContent='';el.msg.textContent='Colori al contrario? Premi Inverti.';
+      el.gauge.classList.add('on');
+    }
+  }
+  setInterval(function(){
+    if(!started)return;
+    if(snap)showPhase(snap.phase);
+    if(performance.now()-lastEvt>2500&&listening)
+      el.msg.textContent='Nessun dato dai sensori. Apri la pagina in Safari e consenti Movimento e orientamento.';
+    else if(snap&&snap.phase!=='live')el.msg.textContent='';
+  },150);
+
+  async function keepAwake(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen');}catch(_){}}
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&started)keepAwake();});
+
+  function reset(){
+    det=createDetector({thr:thr});snap=null;seq=0;drawn=-1;shownKey='';
+    el.msg.textContent='';el.tools.hidden=false;el.thrBox.hidden=false;
+    showPhase('rest');
+    snap={phase:'rest',state:'const',a:0};
+  }
+
+  el.go.addEventListener('click',async function(){
+    try{
+      if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+        const r=await DeviceMotionEvent.requestPermission();
+        if(r!=='granted'){el.msg.textContent='Permesso negato. Chiudi la pagina, riaprila e consenti Movimento e orientamento.';return;}
+      }
+    }catch(err){
+      el.msg.textContent='Non riesco ad attivare i sensori. Apri la pagina in Safari (https) e riprova.';return;
+    }
+    started=true;lastEvt=performance.now();
+    reset();
+    if(!listening){window.addEventListener('devicemotion',onMotion);listening=true;}
+    el.go.hidden=true;
+    keepAwake();
+  });
+  $('recal').addEventListener('click',reset);
+  $('flip').addEventListener('click',function(){if(det)det.flip();});
+  el.thr.addEventListener('input',function(){
+    thr=parseFloat(el.thr.value);el.thrOut.textContent=thr.toFixed(2).replace('.',',');
+    if(det)det.setThr(thr);
+  });
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>
