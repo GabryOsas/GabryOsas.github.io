@@ -1,119 +1,70 @@
 (() => {
-  const BORN = new Date(2008, 2, 4); // local midnight
+  const BORN = new Date(2008, 2, 4);
   const DAY = 86400000;
+  const YEAR = 365.256363 * DAY;
 
   const T = {
     it: {
-      locale: "it-IT",
-      lead: "Ho {age} e frequento il quinto anno di Informatica e Telecomunicazioni all'IIS Mazzone di Roccella Ionica.",
-      ageLabel: n => `${n} anni`,
-      bio: "Ho imparato Java scrivendo plugin per Minecraft; ora mi sto concentrando su reti neurali e LLM. Dopo il diploma probabilmente farò Ingegneria Informatica a Cosenza, anche se il sogno sarebbe diventare pilota. Mi piacciono la matematica, la chimica e l'astronomia.",
-      projects: "progetti",
-      path: "percorso",
-      wifora: "L'audio del PC Windows su telefoni e tablet via Wi-Fi, senza installare app.",
-      site: "sito",
-      source: "codice",
-      personal: "uso personale",
-      quiz: "Il mio allenatore per i quiz della patente, con apprendimento guidato.",
-      scryvia: "Ci sto lavorando.",
-      gmdi: "Plugin e texture per server Minecraft roleplay. L'ultimo è GMDIStreaming.",
-      school: "scuola",
-      capolavoro: "Un'app in Java stile Duolingo, ma sull'educazione civica.",
-      more: "altro su GitHub",
-      kSchool: "scuola",
+      study: "Frequento il quinto anno di Informatica e Telecomunicazioni all'IIS Mazzone di Roccella Ionica.",
+      bio: "Programmo in Java da quando ho iniziato a sviluppare plugin per Minecraft, attività che oggi porto avanti con GMDIDevelopment. Al momento approfondisco il machine learning, in particolare reti neurali e modelli linguistici.",
+      next: "Dopo il diploma intendo proseguire con Ingegneria Informatica. Mi interessano anche la matematica, la chimica, l'astronomia e il volo.",
+      projects: "Progetti",
+      path: "Percorso",
+      site: "Sito",
+      source: "Codice",
+      channel: "Canale Telegram",
+      gmdi: "Il mio studio: plugin, modelli 3D e texture per server Minecraft roleplay.",
+      wifora: "Porta l'audio del PC Windows su telefoni e tablet tramite Wi-Fi, senza installare app. È open source.",
+      accelero: "Web app per telefono: fissato in auto, usa i sensori per dire in tempo reale se stai accelerando o frenando.",
+      open: "Apri",
+      scryvia: "In sviluppo. Ne parlerò quando sarà pronto.",
+      undercover: "Gioco di parole per gruppi, con un solo telefono da passarsi: qualcuno ha una parola diversa e va scoperto. Non è disponibile al pubblico.",
+      quiz: "App per prepararmi all'esame di teoria della patente, con un percorso di studio guidato. È per uso personale.",
+      capolavoro: "Progetto scolastico in Java: un'app ispirata a Duolingo per studiare educazione civica.",
       vSchool: "Informatica e Telecomunicazioni, dal 2022. Maturità nel 2027.",
-      kPcto: "PCTO",
       hPcto: "Fenles, Spagna",
-      vPcto: "Due settimane in un'azienda che sviluppa software per eventi e ristoranti.",
-      kEnglish: "inglese",
-      kContests: "gare",
+      vPcto: "Due settimane di PCTO in un'azienda che sviluppa software per eventi e ristoranti.",
+      vEnglish: "Certificazione di inglese, 2024.",
       hContests: "Olimpiadi di Matematica e di Astronomia",
       vContests: "Partecipato, mai passato il turno. Pura sfortuna, ovviamente.",
-      cv: "CV in arrivo, Europass permettendo",
+      cv: "CV in arrivo, Europass permettendo.",
+      galaxy: "Via Lattea",
       copied: "Username Discord copiato: GabryOsas",
       tabsAria: "Sezioni",
-      langBtn: "EN",
+      langBtn: "English",
       langAria: "Switch to English",
-      spoiler: "niente spoiler",
-      close: "Chiudi",
-      title: n => `${n} anni, in altre unità`,
-      planetsTitle: "e su altri pianeti avrei…",
-      rows: {
-        seconds: "secondi",
-        minutes: "minuti",
-        hours: "ore",
-        days: "giorni",
-        beats: "battiti del cuore (circa)",
-        spins: "rotazioni della Terra",
-        orbits: "giri intorno al Sole",
-        kmSun: "km percorsi attorno al Sole",
-        kmGal: "km percorsi nella Via Lattea",
-        moons: "lune piene",
-        galactic: "di un anno galattico",
-      },
-      planets: { mercury: "Mercurio", venus: "Venere", mars: "Marte", jupiter: "Giove", saturn: "Saturno", neptune: "Nettuno" },
-      yearsUnit: "anni",
-      light: (passed, next, eta) =>
-        `La luce partita dalla Terra il giorno in cui sono nato ha già superato <b>${passed}</b> e arriverà a <b>${next}</b> tra circa ${eta}.`,
-      eta: n => (n <= 1 ? "un anno" : `${n} anni`),
-      moon: "Luna",
-      phases: ["nuova", "crescente", "primo quarto", "gibbosa crescente", "piena", "gibbosa calante", "ultimo quarto", "calante"],
+      ageHint: "Cambia unità di misura",
     },
     en: {
-      locale: "en-GB",
-      lead: "I'm {age} and in my final year of Computer Science &amp; Telecommunications at IIS Mazzone in Roccella Ionica, Italy.",
-      ageLabel: n => `${n} years old`,
-      bio: "I learned Java by writing Minecraft plugins; now I'm focusing on neural networks and LLMs. After school I'll most likely study Computer Engineering in Cosenza, though my dream would be to become a pilot. I love maths, chemistry and astronomy.",
-      projects: "projects",
-      path: "background",
-      wifora: "Your Windows PC's audio on phones and tablets over Wi-Fi, no app to install.",
-      site: "website",
-      source: "source",
-      personal: "personal",
-      quiz: "My own trainer for the driving theory test, with guided learning.",
-      scryvia: "Working on it.",
-      gmdi: "Plugins and textures for Minecraft roleplay servers. The latest is GMDIStreaming.",
-      school: "school",
-      capolavoro: "My final-year school project: a Duolingo-style Java app about civic education.",
-      more: "more on GitHub",
-      kSchool: "school",
-      vSchool: "Computer Science &amp; Telecommunications, since 2022. Graduating in 2027.",
-      kPcto: "internship",
+      study: "I'm in my final year of Computer Science and Telecommunications at IIS Mazzone in Roccella Ionica, Italy.",
+      bio: "I have been programming in Java since I started developing Minecraft plugins, which I now do as GMDIDevelopment. I'm currently studying machine learning, with a focus on neural networks and language models.",
+      next: "After school I plan to study Computer Engineering. I'm also interested in maths, chemistry, astronomy and aviation.",
+      projects: "Projects",
+      path: "Background",
+      site: "Website",
+      source: "Source code",
+      channel: "Telegram channel",
+      gmdi: "My studio: plugins, 3D models and textures for Minecraft roleplay servers.",
+      wifora: "Plays your Windows PC's audio on phones and tablets over Wi-Fi, with no app to install. It's open source.",
+      accelero: "A web app for phones: mounted in a car, it uses the sensors to tell in real time whether you are accelerating or braking.",
+      open: "Open",
+      scryvia: "In development. I'll talk about it when it's ready.",
+      undercover: "A word game for groups, played by passing a single phone around: someone has a different word and has to be found out. It isn't publicly available.",
+      quiz: "An app I use to prepare for the Italian driving theory test, with a guided study path. It's for personal use.",
+      capolavoro: "A school project in Java: a Duolingo-inspired app for studying civic education.",
+      vSchool: "Computer Science and Telecommunications, since 2022. Graduating in 2027.",
       hPcto: "Fenles, Spain",
-      vPcto: "Two weeks at a company that builds software for events and restaurants.",
-      kEnglish: "english",
-      kContests: "contests",
+      vPcto: "A two-week internship at a company that builds software for events and restaurants.",
+      vEnglish: "English certificate, 2024.",
       hContests: "Maths and Astronomy Olympiads",
       vContests: "Took part, never made it past the first round. Pure bad luck, obviously.",
-      cv: "CV coming soon, if Europass cooperates",
+      cv: "CV coming soon, if Europass cooperates.",
+      galaxy: "Milky Way",
       copied: "Discord username copied: GabryOsas",
       tabsAria: "Sections",
-      langBtn: "IT",
+      langBtn: "Italiano",
       langAria: "Passa all'italiano",
-      spoiler: "no spoilers",
-      close: "Close",
-      title: n => `${n} years, in other units`,
-      planetsTitle: "and on other planets I'd be…",
-      rows: {
-        seconds: "seconds",
-        minutes: "minutes",
-        hours: "hours",
-        days: "days",
-        beats: "heartbeats (roughly)",
-        spins: "Earth rotations",
-        orbits: "trips around the Sun",
-        kmSun: "km travelled around the Sun",
-        kmGal: "km travelled through the Milky Way",
-        moons: "full moons",
-        galactic: "of a galactic year",
-      },
-      planets: { mercury: "Mercury", venus: "Venus", mars: "Mars", jupiter: "Jupiter", saturn: "Saturn", neptune: "Neptune" },
-      yearsUnit: "years",
-      light: (passed, next, eta) =>
-        `The light that left Earth on the day I was born has already passed <b>${passed}</b> and will reach <b>${next}</b> in about ${eta}.`,
-      eta: n => (n <= 1 ? "a year" : `${n} years`),
-      moon: "Moon",
-      phases: ["new", "waxing crescent", "first quarter", "waxing gibbous", "full", "waning gibbous", "last quarter", "waning crescent"],
+      ageHint: "Change unit",
     },
   };
 
@@ -125,40 +76,21 @@
   let lang = store.get("lang") || ((navigator.language || "it").toLowerCase().startsWith("it") ? "it" : "en");
 
   const $ = s => document.querySelector(s);
-  const panel = $("#age-panel");
-
-  function ageYears(now = new Date()) {
-    let a = now.getFullYear() - BORN.getFullYear();
-    const hadBirthday = now.getMonth() > BORN.getMonth() || (now.getMonth() === BORN.getMonth() && now.getDate() >= BORN.getDate());
-    return hadBirthday ? a : a - 1;
-  }
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---------- i18n ---------- */
 
   function render() {
     const t = T[lang];
     document.documentElement.lang = lang;
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-      const k = el.dataset.i18n;
-      if (k === "lead") {
-        const open = !panel.hidden;
-        el.innerHTML = t.lead.replace(
-          "{age}",
-          `<button class="age" type="button" aria-expanded="${open}" aria-controls="age-panel">${t.ageLabel(ageYears())}</button>`
-        );
-      } else if (t[k] != null) {
-        el.innerHTML = t[k];
-      }
-    });
-    document.querySelectorAll(".redacted").forEach(el => (el.title = t.spoiler));
-    $(".age-close").setAttribute("aria-label", t.close);
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t[el.dataset.i18n]; });
     $(".tabs").setAttribute("aria-label", t.tabsAria);
     const lb = $("#lang");
     lb.textContent = t.langBtn;
     lb.setAttribute("aria-label", t.langAria);
     $("#year").textContent = new Date().getFullYear();
-    buildPanel();
-    renderMoon();
+    age.title = t.ageHint;
+    setAge(unit, false);
   }
 
   $("#lang").addEventListener("click", () => {
@@ -187,79 +119,146 @@
     });
   });
 
-  /* ---------- age easter egg ---------- */
+  /* ---------- age: every click says it in another unit ---------- */
 
-  const SID_DAY = 86164.0905;           // s, one Earth rotation
-  const SID_YEAR = 365.256363 * DAY;    // ms
-  const SYNODIC = 29.530588853 * DAY;   // ms
-  const GAL_YEAR = 225e6 * 365.25 * DAY;
-  const PLANETS = { mercury: 87.969, venus: 224.701, mars: 686.98, jupiter: 4332.59, saturn: 10759.22, neptune: 60190 };
-  const STARS = [
-    ["Proxima Centauri", 4.25], ["Sirius", 8.6], ["Procyon", 11.5], ["Altair", 16.7],
-    ["Vega", 25.0], ["Arcturus", 36.7], ["Capella", 42.9], ["Aldebaran", 65.3],
-  ];
+  const age = $("#age");
+  const SYNODIC = 29.530588853;
+  const FULL_MOON = Date.UTC(2000, 0, 21, 4, 40);
 
-  let timer = null;
-
-  function buildPanel() {
-    const t = T[lang];
-    panel.querySelector('[data-age="title"]').textContent = t.title(ageYears());
-    panel.querySelector('[data-age="planets"]').textContent = t.planetsTitle;
-    $("#age-list").innerHTML = Object.keys(t.rows)
-      .map(k => `<div><dt>${t.rows[k]}</dt><dd data-k="${k}"></dd></div>`).join("");
-    $("#age-planets").innerHTML = Object.keys(PLANETS)
-      .map(k => `<div><dt>${t.planets[k]}</dt><dd data-p="${k}"></dd></div>`).join("");
-    tick();
+  function fullYears(now) {
+    const n = now.getFullYear() - BORN.getFullYear();
+    const had = now.getMonth() > BORN.getMonth() || (now.getMonth() === BORN.getMonth() && now.getDate() >= BORN.getDate());
+    return had ? n : n - 1;
   }
 
-  function tick() {
-    const t = T[lang];
-    const ms = Date.now() - BORN.getTime();
-    const s = ms / 1000;
-    const int = new Intl.NumberFormat(t.locale, { maximumFractionDigits: 0 });
-    const dec = d => new Intl.NumberFormat(t.locale, { minimumFractionDigits: d, maximumFractionDigits: d });
+  // Whole sentences, one per unit and language, so the grammar is always right.
+  const UNITS = {
+    years:    { it: v => `Ho ${v.years} anni.`, en: v => `I'm ${v.years} years old.` },
+    months:   { it: v => `Sono al mondo da ${v.months} mesi.`, en: v => `I've been around for ${v.months} months.` },
+    weeks:    { it: v => `Sono al mondo da circa ${v.weeks} settimane.`, en: v => `I've been around for about ${v.weeks} weeks.` },
+    days:     { it: v => `Sono al mondo da circa ${v.days} giorni.`, en: v => `I've been around for about ${v.days} days.` },
+    hours:    { it: v => `Sono al mondo da circa ${v.hours} mila ore.`, en: v => `I've been around for about ${v.hours} thousand hours.` },
+    seconds:  { it: v => `Sono al mondo da ${v.seconds} milioni di secondi.`, en: v => `I've been around for ${v.seconds} million seconds.` },
+    heart:    { it: v => `Il mio cuore ha battuto ${v.beats} milioni di volte.`, en: v => `My heart has beaten ${v.beats} million times.` },
+    sleep:    { it: v => `Ho passato circa ${v.sleep} anni a dormire.`, en: v => `I've spent about ${v.sleep} years asleep.` },
+    moons:    { it: v => `Ho vissuto ${v.moons} lune piene.`, en: v => `I've lived through ${v.moons} full moons.` },
+    orbits:   { it: v => `Ho completato ${v.years} giri intorno al Sole.`, en: v => `I've completed ${v.years} laps of the Sun.` },
+    distance: { it: v => `Ho fatto ${v.km} miliardi di km intorno al Sole.`, en: v => `I've gone ${v.km} billion km around the Sun.` },
+    mercury:  { it: v => `Su Mercurio avrei ${v.mercury} anni.`, en: v => `On Mercury I'd be ${v.mercury} years old.` },
+    venus:    { it: v => `Su Venere avrei ${v.venus} anni.`, en: v => `On Venus I'd be ${v.venus} years old.` },
+    mars:     { it: v => `Su Marte avrei ${v.mars} anni.`, en: v => `On Mars I'd be ${v.mars} years old.` },
+    saturn:   { it: () => "Su Saturno non avrei ancora un anno.", en: () => "On Saturn I wouldn't be one yet." },
+  };
 
-    const v = {
-      seconds: int.format(Math.floor(s)),
-      minutes: int.format(Math.floor(s / 60)),
-      hours: int.format(Math.floor(s / 3600)),
-      days: int.format(Math.floor(ms / DAY)),
-      beats: "≈ " + int.format(s / 60 * 80),
-      spins: int.format(Math.floor(s / SID_DAY)),
-      orbits: dec(7).format(ms / SID_YEAR),
-      kmSun: int.format(s * 29.78),
-      kmGal: int.format(s * 230),
-      moons: int.format(Math.floor(ms / SYNODIC)),
-      galactic: dec(7).format(ms / GAL_YEAR * 100) + " %",
-    };
-    for (const k in v) { const el = panel.querySelector(`[data-k="${k}"]`); if (el) el.textContent = v[k]; }
+  function sentence(key) {
+    const now = new Date(), ms = now - BORN, days = ms / DAY;
+    const f = (n, d = 0) => new Intl.NumberFormat(lang === "it" ? "it-IT" : "en-GB", { maximumFractionDigits: d, useGrouping: "always" }).format(n);
+    const moon = t => Math.floor((t - FULL_MOON) / DAY / SYNODIC);
+    return UNITS[key][lang]({
+      years: fullYears(now),
+      months: (now.getFullYear() - BORN.getFullYear()) * 12 + now.getMonth() - BORN.getMonth() - (now.getDate() < BORN.getDate() ? 1 : 0),
+      weeks: f(Math.round(days / 7 / 10) * 10),
+      days: f(Math.round(days / 100) * 100),
+      hours: f(days * 24 / 1000),
+      seconds: f(ms / 1e9),
+      beats: f(Math.round(days * 1440 * 80 / 1e7) * 10),
+      sleep: f(ms / YEAR / 3),
+      moons: moon(now) - moon(BORN),
+      km: f(ms / 1000 * 29.78 / 1e9, 1),
+      mercury: Math.floor(days / 87.969),
+      venus: Math.floor(days / 224.701),
+      mars: Math.floor(days / 686.98),
+    });
+  }
 
-    for (const k in PLANETS) {
-      const el = panel.querySelector(`[data-p="${k}"]`);
-      if (el) el.textContent = `${dec(2).format(ms / (PLANETS[k] * DAY))} ${t.yearsUnit}`;
+  let unit = "years", bag = [];
+
+  // Shuffle bag: every unit comes up once before any of them repeats.
+  function nextUnit() {
+    if (!bag.length) {
+      bag = Object.keys(UNITS).filter(k => k !== unit);
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
     }
+    return bag.pop();
+  }
 
-    const ly = ms / (365.25 * DAY);
-    const passed = STARS.filter(([, d]) => d <= ly).pop();
-    const next = STARS.find(([, d]) => d > ly);
-    const light = $("#age-light");
-    if (passed && next) {
-      light.innerHTML = t.light(`${passed[0]}`, `${next[0]}`, t.eta(Math.max(1, Math.round(next[1] - ly))));
+  // Words are masked one by one; digits are little reels that can roll into place.
+  function buildLine(text) {
+    const line = document.createElement("span");
+    line.className = "age-line";
+    line.setAttribute("aria-hidden", "true");
+    text.split(" ").forEach((word, i) => {
+      if (i) line.append(" ");
+      const mask = document.createElement("span"), inner = document.createElement("span");
+      mask.className = "w";
+      if (/\d/.test(word)) {
+        mask.classList.add("num");
+        for (const c of word) {
+          const s = document.createElement("span");
+          s.textContent = c;
+          if (/\d/.test(c)) { s.className = "d"; s.dataset.d = c; }
+          inner.append(s);
+        }
+      } else inner.textContent = word;
+      mask.append(inner);
+      line.append(mask);
+    });
+    return line;
+  }
+
+  function rollDigit(el, delay) {
+    const target = +el.dataset.d, from = Math.floor(Math.random() * 10);
+    const steps = 10 + ((target - from + 10) % 10);
+    const reel = document.createElement("span");
+    reel.className = "reel";
+    for (let i = 0; i <= steps; i++) {
+      const n = document.createElement("span");
+      n.textContent = (from + i) % 10;
+      reel.append(n);
     }
+    el.append(reel);
+    el.classList.add("rolling");
+    reel.animate(
+      [{ transform: "translateY(0)" }, { transform: `translateY(${-100 * steps / (steps + 1)}%)` }],
+      { duration: 900, delay, easing: "cubic-bezier(.2,.75,.2,1)", fill: "both" }
+    ).finished.then(() => { el.classList.remove("rolling"); reel.remove(); }, () => {});
   }
 
-  function setPanel(open) {
-    panel.hidden = !open;
-    document.querySelectorAll(".age").forEach(b => b.setAttribute("aria-expanded", open));
-    clearInterval(timer);
-    if (open) { tick(); timer = setInterval(tick, 100); }
+  function setAge(key, animate) {
+    unit = key;
+    const text = sentence(key);
+    const old = [...age.children], prev = old.pop();
+    old.forEach(n => n.remove());
+    const line = buildLine(text);
+    age.setAttribute("aria-label", text);
+    if (!animate || still.matches) { age.replaceChildren(line); return; }
+
+    const w0 = age.offsetWidth;
+    prev.classList.add("leaving");
+    age.append(line);
+    age.animate([{ width: w0 + "px" }, { width: age.offsetWidth + "px" }], { duration: 520, easing: "cubic-bezier(.3,.8,.3,1)" });
+
+    let last;
+    prev.querySelectorAll(".w > span").forEach((s, i) => {
+      last = s.animate([{ transform: "translateY(0)" }, { transform: "translateY(-115%)" }],
+        { duration: 240, delay: i * 18, easing: "cubic-bezier(.5,0,.9,.5)", fill: "both" });
+    });
+    if (last) last.finished.then(() => prev.remove(), () => {}); else prev.remove();
+
+    line.querySelectorAll(".w").forEach((m, i) => {
+      m.firstChild.animate([{ transform: "translateY(115%)" }, { transform: "translateY(0)" }],
+        { duration: 460, delay: 170 + i * 35, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    });
+    line.querySelectorAll(".d").forEach((d, i) => rollDigit(d, 170 + i * 80));
   }
 
-  document.addEventListener("click", e => {
-    if (e.target.closest(".age")) setPanel(panel.hidden);
-    else if (e.target.closest(".age-close")) { setPanel(false); document.querySelector(".age")?.focus(); }
+  age.addEventListener("click", () => {
+    setAge(nextUnit(), true);
+    $("#age-live").textContent = age.getAttribute("aria-label");
   });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) setPanel(false); });
 
   /* ---------- copy ---------- */
 
@@ -287,28 +286,6 @@
     });
   });
 
-  /* ---------- moon phase ---------- */
-
-  function renderMoon() {
-    const t = T[lang];
-    const ref = Date.UTC(2000, 0, 6, 18, 14); // a known new moon
-    const syn = 29.530588853;
-    const age = (((Date.now() - ref) / DAY) % syn + syn) % syn;
-    const p = age / syn; // 0 new → 0.5 full → 1 new
-    const lit = Math.round((1 - Math.cos(2 * Math.PI * p)) / 2 * 100);
-    const idx = Math.floor((p * 8 + 0.5)) % 8;
-
-    const r = 6, rx = Math.abs(Math.cos(2 * Math.PI * p)) * r;
-    const waxing = p < 0.5;
-    const s1 = waxing ? 1 : 0;
-    const s2 = waxing ? (p < 0.25 ? 0 : 1) : (p > 0.75 ? 1 : 0);
-    const path = `M0,${-r} A${r},${r} 0 0 ${s1} 0,${r} A${rx.toFixed(2)},${r} 0 0 ${s2} 0,${-r}Z`;
-
-    $("#moon").innerHTML =
-      `<svg viewBox="-7 -7 14 14" aria-hidden="true"><circle r="6" fill="#2a2d33"/><path d="${path}" fill="#e7e4dd"/></svg>` +
-      `${t.moon}: ${t.phases[idx]}, ${lit}%`;
-  }
-
   /* ---------- Scryvia: a name that can't pick a handwriting ---------- */
 
   // font → size tweak, so thin scripts and chunky display faces look about the same size
@@ -325,7 +302,7 @@
 
   function startShapeshift() {
     const name = $("#scryvia-name");
-    const card = name.closest(".item");
+    const card = name.closest("li");
     if (!name || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const families = Object.keys(FONTS);
@@ -366,35 +343,5 @@
     if (entries[0].isIntersecting) { obs.disconnect(); startShapeshift(); }
   }, { rootMargin: "300px" }).observe($("#scryvia-name"));
 
-  /* ---------- sky ---------- */
-
-  const sky = $("#sky");
-  function drawSky() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = window.innerWidth, h = window.innerHeight;
-    sky.width = w * dpr; sky.height = h * dpr;
-    const ctx = sky.getContext("2d");
-    ctx.scale(dpr, dpr);
-    let seed = 42;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const n = Math.round(w * h / 7000);
-    for (let i = 0; i < n; i++) {
-      const x = rnd() * w, y = rnd() * h;
-      const big = rnd() > 0.93;
-      ctx.globalAlpha = big ? 0.35 + rnd() * 0.25 : 0.08 + rnd() * 0.2;
-      ctx.fillStyle = rnd() > 0.85 ? "#f1d3b0" : "#dfe6f5";
-      ctx.beginPath();
-      ctx.arc(x, y, big ? 0.9 + rnd() * 0.4 : 0.4 + rnd() * 0.4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  let rs, lastW = window.innerWidth;
-  window.addEventListener("resize", () => {
-    if (window.innerWidth === lastW) return; // ignore mobile address-bar resizes
-    lastW = window.innerWidth;
-    clearTimeout(rs); rs = setTimeout(drawSky, 150);
-  });
-
-  drawSky();
   render();
 })();

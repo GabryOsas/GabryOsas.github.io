@@ -4,164 +4,111 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gabriele Muià</title>
-  <meta name="description" content="Gabriele Muià (GabryOsas): studente di Informatica e Telecomunicazioni. Progetti, percorso e contatti.">
-  <meta name="theme-color" content="#0e0f12">
+  <meta name="description" content="Gabriele Muià (GabryOsas), studente di Informatica e Telecomunicazioni. Progetti, percorso e contatti.">
+  <meta name="theme-color" content="#070a12">
   <meta property="og:title" content="Gabriele Muià">
-  <meta property="og:description" content="Studente di Informatica e Telecomunicazioni. aka GabryOsas.">
-  <meta property="og:image" content="assets/gabriele.jpg">
+  <meta property="og:description" content="Studente di Informatica e Telecomunicazioni. Progetti, percorso e contatti.">
+  <meta property="og:image" content="https://gabryosas.github.io/assets/gabriele.jpg">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script defer src="sky.js"></script>
   <script defer src="script.js"></script>
 </head>
 <body>
-  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+
+  <button class="lang" id="lang" type="button" aria-label="Switch to English">English</button>
 
   <main>
-    <header class="top">
-      <img class="avatar" src="assets/gabriele.jpg" alt="Foto di Gabriele" width="64" height="64">
-      <div class="who">
-        <h1>Gabriele Muià</h1>
-        <p class="aka">aka GabryOsas</p>
-      </div>
-      <button class="lang" id="lang" type="button" aria-label="Switch to English">EN</button>
+    <header class="me">
+      <img class="photo" src="assets/gabriele.jpg" alt="Gabriele Muià" width="96" height="96">
+      <h1>Gabriele Muià</h1>
+      <button class="age" id="age" type="button"><span class="age-line" aria-hidden="true">Ho 18 anni.</span></button>
+      <span class="sr" id="age-live" aria-live="polite"></span>
+
+      <p data-i18n="study">Frequento il quinto anno di Informatica e Telecomunicazioni all'IIS Mazzone di Roccella Ionica.</p>
+      <p data-i18n="bio">Programmo in Java da quando ho iniziato a sviluppare plugin per Minecraft, attività che oggi porto avanti con GMDIDevelopment. Al momento approfondisco il machine learning, in particolare reti neurali e modelli linguistici.</p>
+      <p data-i18n="next">Dopo il diploma intendo proseguire con Ingegneria Informatica. Mi interessano anche la matematica, la chimica, l'astronomia e il volo.</p>
+
+      <ul class="contacts">
+          <li><a href="https://www.linkedin.com/in/gabriele-mui%C3%A0-17039a2a3/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.128 2.062 2.062 0 0 1 0 4.128zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>LinkedIn</a></li>
+          <li><a href="https://github.com/GabryOsas" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>GitHub</a></li>
+          <li><a href="mailto:gabrielemuiaiis@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Email</a></li>
+          <li><a href="https://t.me/GabryOsas" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>Telegram</a></li>
+          <li><button type="button" data-copy="GabryOsas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Discord</button></li>
+      </ul>
     </header>
 
-    <section class="intro">
-      <p class="lead" data-i18n="lead">Ho <button class="age" type="button" aria-expanded="false" aria-controls="age-panel">18 anni</button> e frequento il quinto anno di Informatica e Telecomunicazioni all'IIS Mazzone di Roccella Ionica.</p>
-
-      <div class="age-panel" id="age-panel" hidden>
-        <div class="age-head">
-          <span data-age="title"></span>
-          <button class="age-close" type="button" aria-label="Chiudi">×</button>
-        </div>
-        <dl class="age-list" id="age-list"></dl>
-        <p class="age-planets-title" data-age="planets"></p>
-        <dl class="age-list planets" id="age-planets"></dl>
-        <p class="age-light" id="age-light"></p>
+    <div class="work">
+      <div class="tabs" role="tablist" aria-label="Sezioni">
+        <button role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="true" data-i18n="projects">Progetti</button>
+        <button role="tab" id="tab-path" aria-controls="panel-path" aria-selected="false" tabindex="-1" data-i18n="path">Percorso</button>
       </div>
 
-      <p data-i18n="bio">Ho imparato Java scrivendo plugin per Minecraft; ora mi sto concentrando su reti neurali e LLM. Dopo il diploma probabilmente farò Ingegneria Informatica a Cosenza, anche se il sogno sarebbe diventare pilota. Mi piacciono la matematica, la chimica e l'astronomia.</p>
+      <section id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
+        <ul class="list">
+          <li>
+            <h3>GMDIDevelopment</h3>
+            <p data-i18n="gmdi">Il mio studio: plugin, modelli 3D e texture per server Minecraft roleplay.</p>
+            <p class="links"><a href="https://gmdidevelopment.store" target="_blank" rel="noopener">gmdidevelopment.store</a> <a href="https://t.me/GMDIdevelopment" target="_blank" rel="noopener" data-i18n="channel">Canale Telegram</a></p>
+          </li>
+          <li>
+            <h3>Wifora</h3>
+            <p data-i18n="wifora">Porta l'audio del PC Windows su telefoni e tablet tramite Wi-Fi, senza installare app. È open source.</p>
+            <p class="links"><a href="https://gabryosas.github.io/Wifora/" target="_blank" rel="noopener" data-i18n="site">Sito</a> <a href="https://github.com/GabryOsas/Wifora" target="_blank" rel="noopener" data-i18n="source">Codice</a></p>
+          </li>
+          <li>
+            <h3>Accelero o no?</h3>
+            <p data-i18n="accelero">Web app per telefono: fissato in auto, usa i sensori per dire in tempo reale se stai accelerando o frenando.</p>
+            <p class="links"><a href="accelero/" target="_blank" rel="noopener" data-i18n="open">Apri</a></p>
+          </li>
+          <li>
+            <h3><span class="shapeshift" role="img" aria-label="Scryvia"><span id="scryvia-name" aria-hidden="true">Scryvia</span></span></h3>
+            <p data-i18n="scryvia">In sviluppo. Ne parlerò quando sarà pronto.</p>
+          </li>
+          <li>
+            <h3>Undercover</h3>
+            <p data-i18n="undercover">Gioco di parole per gruppi, con un solo telefono da passarsi: qualcuno ha una parola diversa e va scoperto. Non è disponibile al pubblico.</p>
+          </li>
+          <li>
+            <h3>Quiz Patente</h3>
+            <p data-i18n="quiz">App per prepararmi all'esame di teoria della patente, con un percorso di studio guidato. È per uso personale.</p>
+          </li>
+          <li>
+            <h3>Capolavoro</h3>
+            <p data-i18n="capolavoro">Progetto scolastico in Java: un'app ispirata a Duolingo per studiare educazione civica.</p>
+            <p class="links"><a href="https://github.com/GabryOsas/Capolavoro-Project" target="_blank" rel="noopener" data-i18n="source">Codice</a></p>
+          </li>
+        </ul>
+      </section>
 
-      <ul class="socials">
-        <li>
-          <a class="chip" href="https://t.me/GabryOsas" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-            Telegram
-          </a>
-        </li>
-        <li>
-          <button class="chip" type="button" data-copy="GabryOsas" title="GabryOsas">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
-            Discord
-          </button>
-        </li>
-        <li>
-          <a class="chip" href="mailto:gabrielemuiaiis@gmail.com" title="gabrielemuiaiis@gmail.com">
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
-            Email
-          </a>
-        </li>
-        <li>
-          <a class="chip" href="https://github.com/GabryOsas" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-            GitHub
-          </a>
-        </li>
-      </ul>
-    </section>
-
-    <nav class="tabs" role="tablist" aria-label="Sezioni">
-      <button role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="true" data-i18n="projects">progetti</button>
-      <button role="tab" id="tab-path" aria-controls="panel-path" aria-selected="false" tabindex="-1" data-i18n="path">percorso</button>
-    </nav>
-
-    <section class="panel" id="panel-projects" role="tabpanel" aria-labelledby="tab-projects">
-      <ul class="list">
-        <li class="item">
-          <div class="i-main">
-            <h3>Wifora <span class="tag">open source</span></h3>
-            <p data-i18n="wifora">L'audio del PC Windows su telefoni e tablet via Wi-Fi, senza installare app.</p>
-          </div>
-          <div class="i-links">
-            <a href="https://gabryosas.github.io/Wifora/" target="_blank" rel="noopener" data-i18n="site">sito</a>
-            <a href="https://github.com/GabryOsas/Wifora" target="_blank" rel="noopener" data-i18n="source">codice</a>
-          </div>
-        </li>
-        <li class="item">
-          <div class="i-main">
-            <h3>Quiz Patente <span class="tag" data-i18n="personal">uso personale</span></h3>
-            <p data-i18n="quiz">Il mio allenatore per i quiz della patente, con apprendimento guidato.</p>
-          </div>
-        </li>
-        <li class="item">
-          <div class="i-main">
-            <h3><span class="shapeshift" aria-label="Scryvia"><span id="scryvia-name" aria-hidden="true">Scryvia</span></span> <span class="tag tag-secret">top secret</span></h3>
-            <p><span data-i18n="scryvia">Ci sto lavorando.</span> <span class="redacted" title="niente spoiler">xxxxxxxxxx xxx xxxxxx</span> <span class="redacted" title="niente spoiler">xxxxxxxx</span></p>
-          </div>
-        </li>
-        <li class="item">
-          <div class="i-main">
-            <h3>GMDIDevelopment <span class="tag">Minecraft</span></h3>
-            <p data-i18n="gmdi">Plugin e texture per server Minecraft roleplay. L'ultimo è GMDIStreaming.</p>
-          </div>
-          <div class="i-links">
-            <a href="https://t.me/GMDIdevelopment" target="_blank" rel="noopener">Telegram</a>
-          </div>
-        </li>
-        <li class="item">
-          <div class="i-main">
-            <h3>Capolavoro <span class="tag" data-i18n="school">scuola</span></h3>
-            <p data-i18n="capolavoro">Un'app in Java stile Duolingo, ma sull'educazione civica.</p>
-          </div>
-          <div class="i-links">
-            <a href="https://github.com/GabryOsas/Capolavoro-Project" target="_blank" rel="noopener" data-i18n="source">codice</a>
-          </div>
-        </li>
-      </ul>
-      <p class="more"><a href="https://github.com/GabryOsas?tab=repositories" target="_blank" rel="noopener" data-i18n="more">altro su GitHub</a></p>
-    </section>
-
-    <section class="panel" id="panel-path" role="tabpanel" aria-labelledby="tab-path" hidden>
-      <ul class="list">
-        <li class="item">
-          <span class="i-key" data-i18n="kSchool">scuola</span>
-          <div class="i-main">
-            <h3>IIS Mazzone</h3>
+      <section id="panel-path" role="tabpanel" aria-labelledby="tab-path" hidden>
+        <ul class="list">
+          <li>
+            <h3>IIS Mazzone, Roccella Ionica</h3>
             <p data-i18n="vSchool">Informatica e Telecomunicazioni, dal 2022. Maturità nel 2027.</p>
-          </div>
-        </li>
-        <li class="item">
-          <span class="i-key" data-i18n="kPcto">PCTO</span>
-          <div class="i-main">
+          </li>
+          <li>
             <h3 data-i18n="hPcto">Fenles, Spagna</h3>
-            <p data-i18n="vPcto">Due settimane in un'azienda che sviluppa software per eventi e ristoranti.</p>
-          </div>
-        </li>
-        <li class="item">
-          <span class="i-key" data-i18n="kEnglish">inglese</span>
-          <div class="i-main">
+            <p data-i18n="vPcto">Due settimane di PCTO in un'azienda che sviluppa software per eventi e ristoranti.</p>
+          </li>
+          <li>
             <h3>Cambridge B1 Preliminary</h3>
-            <p>2024</p>
-          </div>
-        </li>
-        <li class="item">
-          <span class="i-key" data-i18n="kContests">gare</span>
-          <div class="i-main">
+            <p data-i18n="vEnglish">Certificazione di inglese, 2024.</p>
+          </li>
+          <li>
             <h3 data-i18n="hContests">Olimpiadi di Matematica e di Astronomia</h3>
             <p data-i18n="vContests">Partecipato, mai passato il turno. Pura sfortuna, ovviamente.</p>
-          </div>
-        </li>
-      </ul>
-    </section>
-
-    <footer>
-      <span>© <span id="year">2026</span> Gabriele Muià · <span data-i18n="cv">CV in arrivo, Europass permettendo</span></span>
-      <span class="moon" id="moon"></span>
-    </footer>
+          </li>
+        </ul>
+      </section>
+    </div>
   </main>
+
+  <footer>© <span id="year">2026</span> Gabriele Muià. <span data-i18n="cv">CV in arrivo, Europass permettendo.</span> <span class="credit"><span data-i18n="galaxy">Via Lattea</span>: <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">ESO/S. Brunier</a></span></footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
