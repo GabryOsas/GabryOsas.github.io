@@ -48,7 +48,7 @@
   const milkyWay = (() => {
     const LAT = 32 * Math.PI / 180, MW = 2048, MH = 364;           // the map covers 32 degrees each side
     const gl = galaxyCanvas.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: true });
-    const none = { layout() {}, draw() {}, band: () => 0 };
+    const none = { layout() {}, draw() {}, band: () => 0, drift: () => [0, 0] };
     if (!gl) return none;
 
     // stereographic camera looking at the galactic centre; "sway" turns it along the galaxy
@@ -211,6 +211,8 @@
     };
     img.src = "assets/milkyway-map.webp";
 
+    const turned = () => 0.1 * Math.sin(now * 2 * Math.PI / 600);   // the sky turns, very slowly
+
     function draw(dt) {
       if (!count) return;
       galaxyCanvas.style.visibility = "";
@@ -218,7 +220,7 @@
       light += ((event && lastEvent === "aurora" ? 0.3 : 1) - light) * Math.min(1, dt / 3);    // an aurora outshines it
       if ((wait -= dt) > 0) return;                                // slow sky: 40 frames a second are plenty
       wait = 1 / 40;
-      const sway = 0.1 * Math.sin(now * 2 * Math.PI / 600), on = smooth(shown);
+      const sway = turned(), on = smooth(shown);
       gl.viewport(0, 0, galaxyCanvas.width, galaxyCanvas.height);
       for (const [p, l] of [[glow, ug], [stars, us]]) {
         gl.useProgram(p);
@@ -256,6 +258,7 @@
 
     return {
       draw,
+      drift: () => cam ? cam.tilt.map(k => k * turned() / cam.scale) : [0, 0],   // how far it has moved, in pixels
       band(x, y) {                                                 // 1 in the middle of the band, 0 away from it
         if (!cam) return 0;
         const v = (y - cam.core[1] * H) * cam.tilt[0] - (x - cam.core[0] * W) * cam.tilt[1];
@@ -355,19 +358,21 @@
   /* ---------- rare sights ----------
      They only show up where there is no text: freeSpot() looks for an empty place on the screen. */
 
-  function freeSpot(w, h, avoidBand) {
+  function freeSpot(w, h, avoidBand, cornersOnly) {
     const boxes = [];
     for (const el of document.querySelectorAll("h1, h3, main p, footer, .photo, .age, .contacts a, .contacts button, .tabs button, .lang")) {
       const range = document.createRange();
       range.selectNodeContents(el);
       for (const b of el.matches(".photo") ? [el.getBoundingClientRect()] : range.getClientRects()) boxes.push(b);
     }
+    const pad = cornersOnly ? 26 : 4;                             // how far it keeps from text and photo
     let best = null, least = 0.1;
-    for (let i = 0; i < 160; i++) {
+    for (let i = 0; i < (cornersOnly ? 900 : 160); i++) {
       const x = R(w / 2 + 8, W - w / 2 - 8), y = R(h / 2 + 8, H - h / 2 - 8);
+      if (cornersOnly && Math.hypot(Math.min(x, W - x) / W, Math.min(y, H - y) / H) > 0.23) continue;
       let cost = avoidBand ? 0.3 * milkyWay.band(x, y) : 0;
       for (const b of boxes) {
-        const ow = Math.min(b.right + 6, x + w / 2) - Math.max(b.left - 6, x - w / 2), oh = Math.min(b.bottom, y + h / 2) - Math.max(b.top, y - h / 2);
+        const ow = Math.min(b.right + pad, x + w / 2) - Math.max(b.left - pad, x - w / 2), oh = Math.min(b.bottom + pad, y + h / 2) - Math.max(b.top - pad, y - h / 2);
         if (ow > 0 && oh > 0) cost += ow * oh / (w * h);
       }
       if (cost < least) { best = { x, y }; least = cost; if (cost < 0.004) break; }
@@ -428,33 +433,39 @@
 
   const inOut = (t, life, rise, fall) => smooth(t / rise) * smooth((life - t) / fall);
 
-  /* The Andromeda galaxy: a disc seen almost edge-on, warm bulge, bluish arms,
-     dust rings darker on the near side, and its two small companions. */
+  /* The Andromeda galaxy, the way the eye finds it: a small dim smudge towards a corner of the sky,
+     made of the same glow and the same fine stars as the Milky Way, and turning with it. */
   function andromeda() {
-    const size = clamp(Math.min(W * 0.3, H * 0.42), 170, 360), angle = R(-0.75, -0.3) * (Math.random() < 0.5 ? 1 : -1);
-    const spot = fit(size * 0.92, size * 0.56, true);
+    const size = clamp(D * 0.062, 62, 118);
+    const spot = freeSpot(size, size * 0.8, true, true);
     if (!spot) return null;
-    const img = sprite("andromeda", 640, 320, (px, py) => {
-      const x = (px - 0.5) * 2.5, y = (py - 0.5) * 1.25, q = 0.235;
-      const Y = y / q, r = Math.hypot(x, Y), th = Math.atan2(Y, x), wind = 2 * th - 11 * Math.log(r + 0.05);
-      const n = clouds(x * 5 + 20, Y * 5 + 20);
-      const arm = 0.5 + 0.5 * Math.cos(wind + n * 2.4), lane = 0.5 + 0.5 * Math.cos(wind + 1.5 + n * 3);
-      const outside = smooth((r - 0.14) / 0.25);
-      let disc = 0.5 * Math.exp(-r * 2.1) * (1 - smooth((r - 0.72) / 0.42)) * (1 + outside * (0.75 * (arm - 0.5) + 0.8 * (n - 0.5)));
-      const dust = smooth((lane - 0.5) / 0.4) * outside * (1 - smooth((r - 0.75) / 0.2)) * (0.22 + 0.6 * smooth((Y + 0.15) / 0.5)) * (0.5 + n);
-      const rb = Math.hypot(x, y / 0.6), bulge = 0.85 * Math.exp(-rb * 15) + 0.42 * Math.exp(-rb * 5.5);
-      const halo = 0.05 * Math.exp(-Math.hypot(x, y * 1.7) * 2.4);
-      const warm = Math.exp(-r * 2.4);
-      const m32 = 0.55 * Math.exp(-Math.hypot(x - 0.07, y + 0.155) * 42), m110 = 0.2 * Math.exp(-Math.hypot((x + 0.2) * 1.2, (y - 0.27) * 1.9) * 13);
-      const near = Math.max(0, 1 - 0.75 * dust);
-      return [[0.64, 1], [0.76, 0.87], [1, 0.68]].map(([blue, gold], k) =>
-        (disc * (blue + (gold - blue) * warm) + bulge * gold) * (1 - (1 - near) * [0.8, 1, 1.2][k]) + (halo + m32 + m110) * [1, 0.92, 0.82][k]);
+    const px = Math.round(size * 1.5 * dpr), name = "andromeda" + px, fresh = !sprites[name];
+    const img = sprite(name, px, Math.round(px / 2), (u, v) => {
+      const x = (u - 0.5) * 3, y = (v - 0.5) * 1.5, Y = y / 0.26, r = Math.hypot(x, Y), th = Math.atan2(Y, x);
+      const wind = 2 * th - 9 * Math.log(r + 0.08), outside = smooth((r - 0.2) / 0.3);
+      const disc = 0.3 * Math.exp(-r * 2) * (1 - smooth((r - 0.6) / 0.6)) * (1 + 0.28 * outside * Math.cos(wind));
+      const dust = 0.34 * outside * smooth(Math.cos(wind + 1.6)) * (1 - smooth((r - 0.7) / 0.3)) * smooth((Y + 0.25) / 0.6);
+      const core = 0.5 * Math.exp(-Math.hypot(x, y / 0.62) * 9) + 0.24 * Math.exp(-Math.hypot(x, y / 0.5) * 3.6);
+      const warm = Math.exp(-r * 2.2);
+      return [[0.66, 1], [0.78, 0.89], [1, 0.74]].map(([blue, gold]) => (disc * (1 - dust) * (blue + (gold - blue) * warm) + core * gold));
     });
-    const life = R(34, 46), w = size * spot.k;
+    if (fresh) {                                                  // the same grain of tiny stars as the band
+      const ctx = img.getContext("2d");
+      for (let i = 0; i < 260; i++) {
+        const rr = -Math.log(1 - Math.random() * 0.93) * 0.36, a = R(0, 6.28);
+        ctx.globalAlpha = 0.1 + 0.34 * Math.pow(Math.random(), 3);
+        ctx.fillStyle = pick(["#cfdcff", "#ffffff", "#ffe9cc"]);
+        ctx.beginPath();
+        ctx.arc((0.5 + rr * Math.cos(a) / 3) * img.width, (0.5 + rr * Math.sin(a) * 0.26 / 1.5) * img.height, 0.5 * dpr, 0, 7);
+        ctx.fill();
+      }
+    }
+    const life = R(50, 70), [x0, y0] = milkyWay.drift();
     let t = 0;
     return dt => {
       t += dt;
-      drawSprite(img, spot.x, spot.y, w * 1.18, w * 0.59, angle, 0.95 * inOut(t, life, 7, 7));
+      const [x, y] = milkyWay.drift();
+      drawSprite(img, spot.x + x - x0, spot.y + y - y0, size * 1.5, size * 0.75, -0.62, 0.72 * inOut(t, life, 14, 14));
       return t < life;
     };
   }
