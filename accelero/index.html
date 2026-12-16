@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,8 +21,8 @@ body{margin:0;min-height:100dvh;color:#fff;font-family:-apple-system,system-ui,"
   padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 #phase{font-size:.95rem;letter-spacing:.04em;text-transform:uppercase;opacity:.75;min-height:1.4em;text-align:center}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:0}
-#speed{font-weight:800;font-variant-numeric:tabular-nums;line-height:1;font-size:clamp(4.5rem,min(32vw,26vh),11rem)}
-#speed small{font-size:.2em;font-weight:600;opacity:.8;margin-left:.25em}
+#speed{font-weight:800;font-variant-numeric:tabular-nums;line-height:1;font-size:clamp(2rem,min(10vw,9vh),4rem)}
+#speed small{font-size:.48em;font-weight:600;opacity:.8;margin-left:.25em}
 #label{font-weight:800;line-height:1.05;font-size:clamp(2rem,min(11vw,15vh),5rem);letter-spacing:.01em}
 #label.small{font-size:clamp(1.7rem,min(8.5vw,12vh),3.4rem)}
 #label.state{font-size:clamp(1.6rem,min(8vw,10vh),3rem)}
@@ -45,268 +45,52 @@ button.big{background:#fff;color:#111;font-size:1.25rem;width:100%}
 #thrBox input{width:100%;margin:8px 0 0;accent-color:#fff}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#gpsOption,summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;cursor:pointer}
+#gpsOption{margin-bottom:10px}
+#gps{width:20px;height:20px;accent-color:#fff}
+#tools button{padding-inline:4px;font-size:clamp(.9rem,4vw,1.05rem)}
+#tools{gap:8px}
+#diagnostics{font-size:.95rem;text-align:center}
+summary::before{content:"＋"}
+details[open] summary::before{content:"−"}
+#stats{font-variant-numeric:tabular-nums}
+button:disabled{opacity:.55}
+@media (max-height:500px){
+  .center{gap:3px}
+  #tools button{min-height:44px;padding-block:6px}
+  #tools,.gauge,#msg{margin-bottom:4px}
+  body{padding-block:6px}
+}
 </style>
 </head>
 <body>
 <div id="phase"></div>
 
 <section class="center">
-  <div id="speed"></div>
-  <div id="label">Accelero o no?</div>
-  <div id="sub">Fissa l'iPhone al veicolo (supporto o appoggiato bene) e premi Inizia. Ti dice in tempo reale se stai accelerando, frenando o andando a velocità costante, e la velocità in km/h. Usalo da passeggero, oppure fai guardare lo schermo a qualcun altro.</div>
-  <div id="value"></div>
+  <div id="label" role="status">Accelero o no?</div>
+  <div id="sub">Da passeggero, fissa il telefono al supporto e premi Inizia a veicolo fermo. Lo schermo diventa verde in accelerazione, rosso in frenata e blu a velocità costante.</div>
+  <div id="speed" hidden><span id="kmh"></span><small>km/h</small></div>
+  <div id="value" hidden><span id="acceleration"></span><small>m/s²</small></div>
 </section>
 
 <div class="gauge" id="gauge"><i id="gp"></i><i id="gn"></i><b></b></div>
-<div id="msg"></div>
+<div id="msg" aria-live="polite"></div>
+<label id="gpsOption"><input type="checkbox" id="gps" checked> Mostra la velocità GPS</label>
 
 <div id="tools" hidden>
   <button id="recal">Ricalibra</button>
   <button id="flip">Inverti</button>
+  <button id="stop">Termina</button>
 </div>
 <label id="thrBox" hidden>Soglia di rilevamento: <output id="thrOut">0,80</output> m/s² (più bassa = più reattivo, ma più instabile)
   <input type="range" id="thr" min="0.3" max="2" step="0.05" value="0.8">
 </label>
+<details id="diagnostics" hidden>
+  <summary>Stato dei sensori</summary>
+  <div id="stats"></div>
+</details>
 <button class="big" id="go">Inizia</button>
 
-<script>
-// ---------------------------------------------------------------- CORE-START
-// Tutto il calcolo e' qui, senza DOM, cosi' si puo' testare.
-// feed(t, a, ag): t in secondi, a = accelerazione senza gravita' (m/s^2), ag = con gravita'.
-// gps(tFix, speed, acc): speed in m/s (o null), acc = precisione orizzontale in metri, tFix = istante del fix.
-// Velocita': filtro di Kalman con stato [velocita', errore costante dell'accelerometro]:
-//   l'accelerometro da' la reazione veloce, il GPS tiene la velocita' ancorata al valore vero.
-function createDetector(opts){
-  const o=Object.assign({
-    thr:0.8,tauState:0.25,enterDwell:0.12,leaveDwell:0.35,
-    tauLaunch:0.15,restTime:1.0,restMax:0.5,launchThr:0.7,launchTime:0.35,
-    qv:0.4,qb:0.05,rGps:0.4,gpsStopV:0.4,stopHold:0.4,gpsMaxAge:5
-  },opts||{});
-  const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
-  const norm=p=>{const n=Math.hypot(p[0],p[1],p[2])||1;return [p[0]/n,p[1]/n,p[2]/n];};
-  const lp=(dt,tau)=>1-Math.exp(-dt/tau);
-  const clamp=(x,lo,hi)=>Math.min(Math.max(x,lo),hi);
-  let phase='rest',state='const',sign=1,last=null,now=0;
-  let mv=[0,0,0],mag=0,restT=0,gsum=[0,0,0];      // fase 1: fermo -> direzione della gravita'
-  let g=null,s=[0,0,0],runT=0,runSum=[0,0,0];     // fase 2: prima spinta -> direzione di marcia
-  let f=null,afs=0;                               // fase 3: accelerazione lungo la marcia
-  let v=0,b=0,P=[[4,0],[0,0.05]],hist=[];         // Kalman: velocita', bias, covarianza, storico di v
-  let stopped=false,stopT=0,candS=null,candT=0;
-  let gpsT=-1e9,gpsSpd=null,gpsLast=0,gpsEver=false;
-
-  function snap(){
-    return {phase:phase,state:stopped?'stop':state,a:afs,speed:stopped?0:Math.max(v,0),stopped:stopped,
-            gpsEver:gpsEver,gpsOk:gpsEver&&(now-gpsT)<o.gpsMaxAge,bias:b,g:g,f:f};
-  }
-
-  function decide(x,dt){
-    const on=o.thr,off=o.thr*0.5;
-    let cand;
-    if(state==='acc')cand=x>off?'acc':(x<-on?'dec':'const');
-    else if(state==='dec')cand=x<-off?'dec':(x>on?'acc':'const');
-    else cand=x>on?'acc':(x<-on?'dec':'const');
-    if(cand===state){candS=null;candT=0;return;}
-    if(cand!==candS){candS=cand;candT=0;}
-    candT+=dt;
-    let need=state==='const'?o.enterDwell:o.leaveDwell;   // entrare in acc/dec e' rapido, uscirne e' piu' lento
-    if(cand!=='const'&&Math.abs(x)>2*on)need=0;           // spinta forte: subito
-    if(candT>=need){state=cand;candS=null;candT=0;}
-  }
-
-  function feed(t,a,ag){
-    const dt=last===null?1/60:Math.min(Math.max(t-last,0.001),0.1);
-    if(last===null)mv=[a[0],a[1],a[2]];
-    last=t;now=t;
-    if(phase==='rest'){
-      // media dell'accelerazione (non delle sue oscillazioni): le vibrazioni del motore si annullano, una spinta vera no
-      const k=lp(dt,0.3);
-      mv=[mv[0]+(a[0]-mv[0])*k,mv[1]+(a[1]-mv[1])*k,mv[2]+(a[2]-mv[2])*k];
-      mag=Math.hypot(mv[0],mv[1],mv[2]);
-      if(mag<o.restMax){
-        restT+=dt;gsum[0]+=ag[0]*dt;gsum[1]+=ag[1]*dt;gsum[2]+=ag[2]*dt;
-        if(restT>=o.restTime){g=norm(gsum);phase='launch';}
-      }else{restT=0;gsum=[0,0,0];}
-      return snap();
-    }
-    // componente orizzontale: tolgo la parte lungo la gravita' (buche, dossi)
-    const d=dot(a,g),h=[a[0]-d*g[0],a[1]-d*g[1],a[2]-d*g[2]];
-    if(phase==='launch'){
-      const k=lp(dt,o.tauLaunch);
-      s=[s[0]+(h[0]-s[0])*k,s[1]+(h[1]-s[1])*k,s[2]+(h[2]-s[2])*k];
-      const m=Math.hypot(s[0],s[1],s[2]);
-      if(m>o.launchThr){
-        runT+=dt;runSum=[runSum[0]+s[0]*dt,runSum[1]+s[1]*dt,runSum[2]+s[2]*dt];
-        if(runT>=o.launchTime){
-          f=norm(runSum);afs=dot(s,f);phase='live';state='acc';
-          const fresh=gpsEver&&(t-gpsT)<o.gpsMaxAge&&gpsSpd!==null;
-          v=fresh?gpsSpd:0;P=fresh?[[1,0],[0,0.05]]:[[100,0],[0,0.05]];
-        }
-      }else if(m<o.launchThr*0.6){runT=0;runSum=[0,0,0];}
-      return snap();
-    }
-    // ---- live
-    const af=sign*dot(h,f);
-    afs+=(af-afs)*lp(dt,o.tauState);
-    hist.push([t,v]);while(hist.length&&t-hist[0][0]>2.5)hist.shift();
-
-    if(stopped){
-      v=0;P=[[0.01,0],[0,P[1][1]]];
-      if(Math.abs(afs-b)<o.thr*0.5){b=clamp(b+(af-b)*lp(dt,2.0),-0.5,0.5);}   // da fermo l'accelerazione vera e' zero: quel che leggo e' il bias
-      if(Math.abs(afs)>o.thr){stopped=false;stopT=0;P=[[0.25,0],[0,P[1][1]]];state=afs>0?'acc':'dec';candS=null;candT=0;}
-    }else{
-      v+=(af-b)*dt;if(v<0)v=0;
-      const p00=P[0][0]-2*dt*P[0][1]+dt*dt*P[1][1]+Math.pow(o.qv*dt,2);
-      const p01=P[0][1]-dt*P[1][1];
-      const p11=P[1][1]+o.qb*o.qb*dt;
-      P=[[p00,p01],[p01,p11]];
-      const lowGps=gpsEver&&gpsSpd!==null&&(t-gpsT)<o.gpsMaxAge&&gpsSpd<o.gpsStopV;
-      if(lowGps&&Math.abs(afs-b)<o.thr*0.5)stopT+=dt;else stopT=0;
-      if(stopT>=o.stopHold){stopped=true;v=0;P=[[0.01,0],[0,P[1][1]]];candS=null;candT=0;}
-      else decide(afs,dt);
-    }
-    return snap();
-  }
-
-  function gps(tFix,speed,acc){
-    gpsEver=true;gpsT=tFix;
-    if(typeof speed==='number'&&isFinite(speed)){gpsLast=speed;gpsSpd=speed;}
-    else{                                            // iOS da' "nessuna velocita'" quando e' quasi fermo: se anche l'IMU dice che e' lenta, la conto come ferma
-      gpsSpd=(phase==='live'&&!stopped&&v<1.0&&gpsLast<3)?0:gpsLast;speed=null;
-    }
-    if(phase!=='live'||speed===null||(acc!=null&&acc>50))return;
-    if(stopped){                                   // il GPS dice che ci si muove, anche se l'IMU non se n'e' accorto
-      if(speed>1.0){stopped=false;stopT=0;v=speed;P=[[0.25,0],[0,P[1][1]]];state='const';candS=null;candT=0;}
-      return;
-    }
-    let vt=v;                                      // confronto con la velocita' stimata nell'istante del fix (il GPS arriva in ritardo)
-    for(let i=hist.length-1;i>=0;i--){if(hist[i][0]<=tFix){vt=hist[i][1];break;}if(i===0)vt=hist[0][1];}
-    const R=Math.pow((acc!=null&&acc>20)?1.0:o.rGps,2);
-    const S=P[0][0]+R,K0=P[0][0]/S,K1=P[0][1]/S,y=speed-vt;
-    v+=K0*y;b=clamp(b+K1*y,-0.5,0.5);if(v<0)v=0;
-    P=[[(1-K0)*P[0][0],(1-K0)*P[0][1]],[(1-K0)*P[0][1],P[1][1]-K1*P[0][1]]];
-  }
-  return {feed:feed,gps:gps,
-    setThr:function(x){o.thr=x;},
-    flip:function(){sign=-sign;P[0][0]=Math.max(P[0][0],1);}};
-}
-// ---------------------------------------------------------------- CORE-END
-
-(function(){
-  const $=id=>document.getElementById(id);
-  const root=document.documentElement,themeMeta=document.querySelector('meta[name="theme-color"]');
-  const el={phase:$('phase'),speed:$('speed'),label:$('label'),sub:$('sub'),value:$('value'),gauge:$('gauge'),gp:$('gp'),gn:$('gn'),
-    msg:$('msg'),tools:$('tools'),thrBox:$('thrBox'),thr:$('thr'),thrOut:$('thrOut'),go:$('go')};
-  const LABELS={stop:'FERMO',acc:'ACCELERANDO',dec:'FRENANDO',const:'COSTANTE'};
-  const COLORS={acc:'#178a47',dec:'#c9302c',const:'#2b3a55',stop:'#1c1c1e',idle:'#1c1c1e'};
-  let det=null,started=false,listening=false,snap=null,seq=0,drawn=-1,lastEvt=0,wl=null,thr=0.8,shownKey='';
-  let geoId=null,gpsStatus='off',lastFix=null,startedAt=0;
-
-  function setScreen(s){
-    const k=s==='stop'||s==='idle'?'':s;
-    if(root.dataset.s!==k){root.dataset.s=k;if(themeMeta)themeMeta.setAttribute('content',COLORS[s]||COLORS.idle);}
-  }
-  function fmt(x){const r=Math.round(x*10)/10;if(r===0)return '0,0';return (r>0?'+':'−')+Math.abs(r).toFixed(1).replace('.',',');}
-
-  function onMotion(e){
-    const a=e.acceleration,ag=e.accelerationIncludingGravity;
-    if(!a||a.x==null||!ag||ag.x==null)return;
-    lastEvt=performance.now();
-    snap=det.feed(lastEvt/1000,[a.x,a.y,a.z],[ag.x,ag.y,ag.z]);
-    seq++;
-  }
-
-  function onGps(pos){
-    const c=pos.coords;
-    const age=Math.min(Math.max((Date.now()-pos.timestamp)/1000,0),3);      // il fix e' vecchio di 'age' secondi
-    const tFix=performance.now()/1000-age;
-    const sp=(typeof c.speed==='number'&&isFinite(c.speed)&&c.speed>=0)?c.speed:null;
-    lastFix={t:tFix,speed:sp,acc:c.accuracy};gpsStatus='ok';
-    if(det)det.gps(tFix,sp,c.accuracy);
-  }
-  function onGpsErr(err){gpsStatus=(err&&err.code===1)?'denied':'weak';}
-
-  function render(){
-    requestAnimationFrame(render);
-    if(seq===drawn||!snap)return;
-    drawn=seq;
-    if(snap.phase==='live'){
-      setScreen(snap.state);
-      el.label.textContent=LABELS[snap.state];
-      el.speed.innerHTML=snap.gpsEver?(snap.gpsOk||snap.stopped?'':'~')+Math.round(snap.speed*3.6)+'<small>km/h</small>':'—';
-      el.value.innerHTML=fmt(snap.a)+'<small>m/s²</small>';
-      el.gp.style.transform='scaleX('+Math.min(Math.max(snap.a/4,0),1)+')';
-      el.gn.style.transform='scaleX('+Math.min(Math.max(-snap.a/4,0),1)+')';
-    }
-  }
-
-  function showPhase(p){
-    if(shownKey===p)return;shownKey=p;
-    if(p==='rest'){
-      setScreen('idle');el.phase.textContent='Passo 1 di 2';
-      el.label.className='small';el.label.textContent='Tieni fermo il telefono';
-      el.sub.textContent='Il veicolo non deve accelerare. Ci vuole un secondo.';
-      el.speed.textContent='';el.value.textContent='';el.gauge.classList.remove('on');
-    }else if(p==='launch'){
-      el.phase.textContent='Passo 2 di 2';
-      el.label.textContent='Ora parti';
-      el.sub.textContent='Accelera in avanti con decisione per un paio di secondi: così capisco qual è la direzione di marcia.';
-    }else if(p==='live'){
-      el.phase.textContent='In ascolto';el.label.className='state';
-      el.sub.textContent='';el.gauge.classList.add('on');
-    }
-  }
-
-  setInterval(function(){
-    if(!started)return;
-    if(snap)showPhase(snap.phase);
-    let m='';
-    if(listening&&performance.now()-lastEvt>2500)m='Nessun dato dai sensori. Apri la pagina in Safari e consenti Movimento e orientamento.';
-    else if(snap&&snap.phase==='live'){
-      if(gpsStatus==='denied')m='Posizione negata: senza GPS non posso calcolare la velocità. Consenti la posizione per questo sito.';
-      else if(!snap.gpsEver)m=(performance.now()-startedAt>8000)?'Ancora nessun segnale GPS: serve cielo aperto.':'Cerco il segnale GPS...';
-      else if(!snap.gpsOk&&!snap.stopped)m='GPS debole: la velocità è solo stimata.';
-      else m='Colori al contrario? Premi Inverti.';
-    }
-    el.msg.textContent=m;
-  },150);
-
-  async function keepAwake(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen');}catch(_){}}
-  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&started)keepAwake();});
-
-  function reset(){
-    det=createDetector({thr:thr});snap=null;seq=0;drawn=-1;shownKey='';
-    if(lastFix)det.gps(lastFix.t,lastFix.speed,lastFix.acc);
-    el.tools.hidden=false;el.thrBox.hidden=false;
-    showPhase('rest');
-    snap={phase:'rest',state:'const',a:0,speed:0};
-  }
-
-  el.go.addEventListener('click',async function(){
-    try{
-      if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
-        const r=await DeviceMotionEvent.requestPermission();
-        if(r!=='granted'){el.msg.textContent='Permesso negato. Chiudi la pagina, riaprila e consenti Movimento e orientamento.';return;}
-      }
-    }catch(err){
-      el.msg.textContent='Non riesco ad attivare i sensori. Apri la pagina in Safari (https) e riprova.';return;
-    }
-    started=true;startedAt=lastEvt=performance.now();
-    reset();
-    if(!listening){window.addEventListener('devicemotion',onMotion);listening=true;}
-    if(geoId===null&&'geolocation' in navigator){
-      geoId=navigator.geolocation.watchPosition(onGps,onGpsErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
-    }
-    el.go.hidden=true;
-    keepAwake();
-  });
-  $('recal').addEventListener('click',reset);
-  $('flip').addEventListener('click',function(){if(det)det.flip();});
-  el.thr.addEventListener('input',function(){
-    thr=parseFloat(el.thr.value);el.thrOut.textContent=thr.toFixed(2).replace('.',',');
-    if(det)det.setThr(thr);
-  });
-  requestAnimationFrame(render);
-})();
-</script>
+<script type="module" src="app.mjs"></script>
 </body>
 </html>
