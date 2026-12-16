@@ -51,7 +51,7 @@ h1,
 h2 {
   margin: 0;
 }
-main {
+.wrap {
   width: min(calc(100% - 44px), 760px);
   margin: auto;
   min-height: 100vh;
@@ -104,7 +104,7 @@ button:disabled {
   }
 }
 :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 header {
@@ -320,7 +320,7 @@ h2 {
   white-space: pre-line;
 }
 @media (max-height: 670px) {
-  main {
+  .wrap {
     gap: 6px;
     padding-block: max(5px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
   }
@@ -339,7 +339,7 @@ h2 {
   }
 }
 @media (max-width: 355px) {
-  main {
+  .wrap {
     width: calc(100% - 30px);
   }
   label,
@@ -352,7 +352,7 @@ h2 {
   }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  main {
+  .wrap {
     width: 92%;
     display: grid;
     grid-template-columns: 1.3fr 1fr;
