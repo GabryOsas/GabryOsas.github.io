@@ -91,14 +91,11 @@ test('I dossi verticali non generano una frenata', () => {
   const { motion } = drive();
   assert.equal(motion(2, 0, -3).state, 'const');
 });
-test('Inversione e soglia regolabile', () => {
+test('Inversione della direzione', () => {
   const { d, motion } = drive();
   d.flip();
   assert.equal(motion(1, 2).state, 'dec');
   motion(1);
-  d.setThreshold(1.8);
-  assert.equal(motion(1, -1.3).state, 'const');
-  d.setThreshold(0.4);
   assert.equal(motion(1, -1.3).state, 'acc');
 });
 test('Scarta dati incompleti e gestisce un intervallo senza sensori', () => {

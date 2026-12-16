@@ -2,8 +2,7 @@ import { createDetector } from './detector.mjs';
 
 const $ = (id) => document.getElementById(id);
 const clock = () => performance.now() / 1000;
-const labels = { stop: 'FERMO', acc: 'ACCELERANDO', dec: 'FRENANDO', const: 'COSTANTE' };
-const colors = { acc: '#178a47', dec: '#c9302c', const: '#2b3a55' };
+const labels = { stop: 'Fermo', acc: 'Accelerando', dec: 'Frenando', const: 'Costante' };
 const format = new Intl.NumberFormat('it-IT', {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
@@ -24,15 +23,53 @@ let session, phase;
 function text(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
-function screen(state) {
-  if (document.documentElement.dataset.s === state) return;
-  document.documentElement.dataset.s = state;
-  document.querySelector('meta[name="theme-color"]').content = colors[state] ?? '#1c1c1e';
-}
 
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let lastTone = -Infinity,
+  toneTimer;
+function screen(state) {
+  if (root.dataset.s === state) return;
+  root.dataset.s = state;
+  clearTimeout(toneTimer);
+  // Lo stato testuale è immediato. Un'inversione breve non ricolora l'intero display.
+
+  const apply = () => {
+    if (root.dataset.s !== state) return;
+    root.dataset.tone = state;
+    lastTone = clock();
+  };
+  if (state === 'idle') {
+    root.dataset.tone = 'idle';
+    lastTone = -Infinity;
+  } else if (root.dataset.tone !== state) {
+    toneTimer = setTimeout(apply, Math.max(240, (1.05 - clock() + lastTone) * 1000));
+  }
+}
+function reading(data) {
+  screen(data.state);
+  const title = labels[data.state];
+  if ($('label').textContent !== title) {
+    text('label', title);
+    if (!reduce.matches && $('label').animate)
+      $('label').animate([{ transform: 'translateY(3px)' }, { transform: 'translateY(0)' }], {
+        duration: 190,
+        easing: 'ease-out',
+      });
+  }
+  text(
+    'kmh',
+    data.speed === null ? '—' : (data.gps === 'estimate' ? '≈' : '') + Math.round(data.speed * 3.6),
+  );
+  text('acceleration', format.format(data.a));
+  const size = Math.max(-1, Math.min(1, data.a / 4));
+  $('gp').style.transform = 'scaleX(' + Math.max(0, size).toFixed(3) + ')';
+  $('gn').style.transform = 'scaleX(' + Math.max(0, -size).toFixed(3) + ')';
+}
 function showPhase(key) {
   if (phase === key) return;
   phase = key;
+  root.dataset.phase = key;
   const live = key === 'live',
     idle = key === 'idle';
   const lines = {
@@ -55,14 +92,15 @@ function showPhase(key) {
   $('speed').hidden = !live || !speedEnabled();
   $('value').hidden = !live;
   $('gauge').classList.toggle('on', live);
-  $('tools').hidden = $('diagnostics').hidden = $('thrBox').hidden = idle;
+  $('tools').hidden = $('stop').hidden = idle;
   $('flip').disabled = !live;
+  $('recal').disabled = key === 'rest';
   $('go').hidden = $('gpsOption').hidden = !idle;
   if (!live) screen('idle');
 }
 
 function calibrate() {
-  detector = createDetector(Number($('thr').value));
+  detector = createDetector();
   lastMotion = clock();
   lastSample = fps = lag = accuracy = lastFix = undefined;
   showPhase('rest');
@@ -142,27 +180,17 @@ function update() {
       'Movimento ' +
         hz +
         (speedEnabled()
-          ? ' · Ultima velocità valida ' +
+          ? '\nUltima velocità valida ' +
             age +
-            ' · Ritardo GPS ' +
+            '\nRitardo GPS ' +
             delay +
-            ' · Precisione posizione ' +
+            '\nPrecisione posizione ' +
             location
           : ' · GPS disattivato'),
     );
   }
   if (phase !== 'live') return;
-  screen(data.state);
-  text('label', labels[data.state]);
-  text(
-    'kmh',
-    data.speed === null ? '—' : (data.gps === 'estimate' ? '≈' : '') + Math.round(data.speed * 3.6),
-  );
-  text('acceleration', format.format(data.a));
-  const size = Math.max(-1, Math.min(1, data.a / 4));
-  $('gp').style.transform = 'scaleX(' + Math.max(0, size).toFixed(3) + ')';
-  $('gn').style.transform = 'scaleX(' + Math.max(0, -size).toFixed(3) + ')';
-
+  reading(data);
   let message = '';
   if (data.tilted) message = 'Inclinazione cambiata. Ricalibra a veicolo fermo.';
   else if (!speedEnabled()) message = 'Solo movimento. La sosta richiede il GPS.';
@@ -170,7 +198,7 @@ function update() {
     message = 'Posizione non disponibile. Consenti la posizione per vedere la velocità.';
   else if (data.gps === 'missing') message = 'Attendo una velocità GPS valida.';
   else if (data.gps === 'estimate') message = 'GPS debole. La velocità è stimata.';
-  else message = 'Colori al contrario? Premi Inverti.';
+
   text('msg', message);
 }
 
@@ -228,19 +256,15 @@ function stop() {
   geoId = undefined;
   lock?.release().catch(() => {});
   lock = detector = undefined;
-  $('diagnostics').open = false;
+  if ($('diagnostics').open) $('diagnostics').close();
   showPhase('idle');
 }
 
+$('info').onclick = () => $('diagnostics').showModal();
 $('go').onclick = start;
 $('stop').onclick = stop;
 $('recal').onclick = calibrate;
 $('flip').onclick = () => detector.flip();
-$('thr').oninput = () => {
-  const threshold = Number($('thr').value);
-  text('thrOut', threshold.toFixed(2).replace('.', ','));
-  detector?.setThreshold(threshold);
-};
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && session) {
     keepAwake();

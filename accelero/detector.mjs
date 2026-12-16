@@ -79,7 +79,39 @@ class Timeline {
   }
 }
 
-export function createDetector(threshold = 0.8) {
+// Misura le vibrazioni su finestre di tempo, indipendentemente dagli Hz.
+// Lo scarto rispetto alla media locale non cresce durante una spinta uniforme.
+// Aggiornamenti limitati e graduali evitano che una buca alzi la sensibilità
+// necessaria per rilevare la manovra successiva.
+class VibrationLevel {
+  elapsed = 0;
+  sum = 0;
+  squares = 0;
+  level = 0;
+
+  observe(dt, value) {
+    this.elapsed += dt;
+    this.sum += dt * value;
+    this.squares += dt * value * value;
+    if (this.elapsed < 0.16) return;
+    const mean = this.sum / this.elapsed;
+    const sigma = Math.sqrt(Math.max(0, this.squares / this.elapsed - mean * mean));
+    if (Math.abs(mean) < 0.3) {
+      const tau = sigma > this.level ? 0.65 : 2.4;
+      this.level = lerp(this.level, Math.min(1.4, sigma), blend(this.elapsed, tau));
+    }
+    this.elapsed = this.sum = this.squares = 0;
+  }
+
+  get limit() {
+    // m/s². Con sensori stabili ammetti anche accelerazioni leggere.
+    return Math.min(0.95, 0.34 + 0.63 * this.level);
+  }
+}
+
+export function createDetector() {
+  const vibration = new VibrationLevel();
+  const calibration = [];
   let phase = 'rest',
     state = 'const',
     candidate,
@@ -101,9 +133,9 @@ export function createDetector(threshold = 0.8) {
   let suspect,
     tiltTime = 0,
     baseline = [0, 0, 0],
-    noise = 0,
     previous;
   let previousMotion = -Infinity;
+  let stopExit = 0;
 
   function read(t) {
     const age = fix ? t - fix.t : Infinity;
@@ -162,8 +194,9 @@ export function createDetector(threshold = 0.8) {
 
     if (speed < 0.4 && accuracy <= 20 && previousMotion <= t) {
       if (lowSince === undefined || gap > FRESH) lowSince = t;
-      if (t - lowSince >= 0.7 && Math.abs(acceleration) < threshold / 2) {
+      if (t - lowSince >= 0.7 && Math.abs(acceleration) < vibration.limit / 2) {
         stopped = true;
+        stopExit = 0;
         timeline.correct({ ...fix, speed: 0 }, true);
         state = 'const';
       }
@@ -176,7 +209,7 @@ export function createDetector(threshold = 0.8) {
 
   function classify(dt) {
     // Isteresi e permanenza minima per evitare cambi ad ogni vibrazione.
-    const limit = Math.max(threshold, Math.min(1.5 * threshold, noise * 1.6));
+    const limit = vibration.limit;
     const next =
       acceleration > limit * (state === 'acc' ? 0.5 : 1)
         ? 'acc'
@@ -188,8 +221,11 @@ export function createDetector(threshold = 0.8) {
       dwell = 0;
     }
     dwell += dt;
-    if (dwell >= (state === 'const' ? 0.08 : 0.22) || Math.abs(acceleration) > 2 * threshold)
-      state = next;
+    // Una frenata netta può arrivare subito dopo una spinta. Le oscillazioni
+    // al limite, invece, devono persistere per modificare l'indicazione.
+    const strong = Math.abs(acceleration) >= Math.max(0.95, 1.5 * limit);
+    const required = next === 'const' ? 0.32 : strong ? 0.065 : 0.17;
+    if (dwell >= required) state = next;
   }
 
   function feed(t, a, ag) {
@@ -197,7 +233,7 @@ export function createDetector(threshold = 0.8) {
     const elapsed = last === undefined ? 1 / 60 : t - last;
     last = t;
     if (elapsed > 0.5) {
-      stable = dwell = acceleration = 0;
+      stable = dwell = acceleration = stopExit = 0;
       if (phase === 'rest') baseline = [0, 0, 0];
       sum = [0, 0, 0];
       mean = undefined;
@@ -207,18 +243,29 @@ export function createDetector(threshold = 0.8) {
       timeline = new Timeline();
       launch.length = 0;
       fix = suspect = previous = undefined;
-      tiltTime = noise = 0;
+      tiltTime = 0;
+      calibration.length = 0;
+      vibration.elapsed = vibration.sum = vibration.squares = 0;
     }
     const dt = Math.min(elapsed, 0.1);
     if (phase === 'rest') {
       mean = a.map((v, i) => lerp(mean?.[i] ?? v, v, blend(dt, 0.3)));
       if (magnitude(mean) < 0.5 && magnitude(ag) > 5 && magnitude(ag) < 15) {
         stable += dt;
+        calibration.push({ a, dt });
         sum = sum.map((v, i) => v + ag[i] * dt);
         baseline = baseline.map((v, i) => v + a[i] * dt);
         if (stable >= 1 && magnitude(sum) > 5) {
           gravity = unit(sum);
           baseline = baseline.map((v) => Math.max(-0.2, Math.min(0.2, v / stable)));
+          // Prima della partenza non si conosce ancora l'asse del veicolo.
+          // Misuriamo il rumore orizzontale, escludendo le vibrazioni verticali.
+          const energy = calibration.reduce((total, s) => {
+            const centered = s.a.map((v, i) => v - baseline[i]);
+            const vertical = dot(centered, gravity);
+            return total + s.dt * Math.max(0, dot(centered, centered) - vertical * vertical);
+          }, 0);
+          vibration.level = Math.min(1.4, Math.sqrt(energy / stable));
           phase = 'launch';
           mean = undefined;
           stable = 0;
@@ -228,6 +275,7 @@ export function createDetector(threshold = 0.8) {
         stable = 0;
         sum = [0, 0, 0];
         baseline = [0, 0, 0];
+        calibration.length = 0;
       }
       return read(t);
     }
@@ -243,11 +291,20 @@ export function createDetector(threshold = 0.8) {
       launch.push({ t, dt, horizontal });
       while (launch[0].t < t - FRESH) launch.shift();
       mean = horizontal.map((v, i) => lerp(mean?.[i] ?? 0, v, blend(dt, 0.15)));
-      if (magnitude(mean) > 0.7) {
+      if (magnitude(mean) > Math.max(0.4, vibration.limit * 0.85)) {
         stable += dt;
         sum = sum.map((v, i) => v + mean[i] * dt);
-        if (stable >= 0.35 && magnitude(sum) > 0.15) {
+        if (stable >= 0.35 && magnitude(sum) > 0.38 * stable) {
           forward = unit(sum);
+          // Proietta i campioni a riposo sull'asse reale appena riconosciuto.
+          const offset = dot(baseline, forward);
+          const power = calibration.reduce(
+            (v, s) => v + s.dt * (dot(s.a, forward) - offset) ** 2,
+            0,
+          );
+          const duration = calibration.reduce((v, s) => v + s.dt, 0);
+          if (duration > 0) vibration.level = Math.min(1.4, Math.sqrt(power / duration));
+          calibration.length = 0;
           acceleration = dot(mean, forward);
           phase = 'live';
           state = 'acc';
@@ -271,11 +328,17 @@ export function createDetector(threshold = 0.8) {
     previous = value;
     const bias = fix && t - fix.t <= EXPIRE ? timeline.current?.bias : 0;
     const unbiased = value - (bias ?? 0);
-    noise = lerp(noise, Math.min(2, Math.abs(unbiased - acceleration)), blend(dt, 0.8));
+    vibration.observe(dt, unbiased);
     acceleration = lerp(acceleration, unbiased, blend(dt, 0.14));
-    if (Math.abs(unbiased) > threshold) previousMotion = t;
-    if (Math.abs(acceleration) >= threshold / 2) lowSince = undefined;
-    if (Math.abs(acceleration) > threshold || (fix && t - fix.t > FRESH)) stopped = false;
+    if (Math.abs(acceleration) > vibration.limit) previousMotion = t;
+    if (Math.abs(acceleration) >= vibration.limit / 2) lowSince = undefined;
+    if (stopped) {
+      stopExit = Math.abs(acceleration) > vibration.limit ? stopExit + dt : 0;
+      if (stopExit >= 0.08 || (fix && t - fix.t > FRESH)) {
+        stopped = false;
+        stopExit = 0;
+      }
+    }
     timeline.push(t, dt, stopped ? 0 : value);
     if (!stopped) {
       classify(dt);
@@ -287,9 +350,6 @@ export function createDetector(threshold = 0.8) {
     feed,
     gps,
     read,
-    setThreshold(value) {
-      if (value >= 0.3 && value <= 2) threshold = value;
-    },
     flip() {
       if (phase !== 'live') return;
       axis *= -1;

@@ -1,96 +1,146 @@
-<!DOCTYPE html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Accelero?">
-<meta name="theme-color" content="#1c1c1e">
-<title>Accelero o no?</title>
-<style>
-:root{--bg:#1c1c1e}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg);height:100%}
-html[data-s="const"]{background:#2b3a55}
-html[data-s="acc"]{background:#178a47}
-html[data-s="dec"]{background:#c9302c}
-body{margin:0;min-height:100dvh;color:#fff;font-family:-apple-system,system-ui,"SF Pro Text",Helvetica,Arial,sans-serif;
-  display:flex;flex-direction:column;overscroll-behavior:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;
-  padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-#phase{font-size:.95rem;letter-spacing:.04em;text-transform:uppercase;opacity:.75;min-height:1.4em;text-align:center}
-.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:0}
-#speed{font-weight:800;font-variant-numeric:tabular-nums;line-height:1;font-size:clamp(2rem,min(10vw,9vh),4rem)}
-#speed small{font-size:.48em;font-weight:600;opacity:.8;margin-left:.25em}
-#label{font-weight:800;line-height:1.05;font-size:clamp(2rem,min(11vw,15vh),5rem);letter-spacing:.01em}
-#label.small{font-size:clamp(1.7rem,min(8.5vw,12vh),3.4rem)}
-#label.state{font-size:clamp(1.6rem,min(8vw,10vh),3rem)}
-#sub{font-size:1.1rem;line-height:1.35;opacity:.85;max-width:30em}
-#value{font-weight:600;font-variant-numeric:tabular-nums;font-size:1.5rem;opacity:.9;min-height:1.3em}
-#value small{font-size:.65em;font-weight:600;opacity:.8;margin-left:.3em}
-.gauge{position:relative;height:16px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0 16px;visibility:hidden}
-.gauge.on{visibility:visible}
-.gauge i{position:absolute;top:0;bottom:0;width:50%;background:#fff;transform:scaleX(0)}
-#gp{left:50%;transform-origin:left center}
-#gn{right:50%;transform-origin:right center}
-.gauge b{position:absolute;left:calc(50% - 1px);top:0;bottom:0;width:2px;background:rgba(0,0,0,.45)}
-#msg{min-height:1.4em;text-align:center;font-size:.95rem;opacity:.9;margin-bottom:10px}
-button{font:inherit;border:0;border-radius:16px;padding:14px 18px;min-height:52px;background:rgba(255,255,255,.2);color:#fff;font-weight:600;font-size:1.05rem}
-button:active{opacity:.65}
-button.big{background:#fff;color:#111;font-size:1.25rem;width:100%}
-#tools{display:flex;gap:10px;margin-bottom:12px}
-#tools button{flex:1}
-#thrBox{display:block;font-size:.95rem;opacity:.9}
-#thrBox input{width:100%;margin:8px 0 0;accent-color:#fff}
-[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#gpsOption,summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;cursor:pointer}
-#gpsOption{margin-bottom:10px}
-#gps{width:20px;height:20px;accent-color:#fff}
-#tools button{padding-inline:4px;font-size:clamp(.9rem,4vw,1.05rem)}
-#tools{gap:8px}
-#diagnostics{font-size:.95rem;text-align:center}
-summary::before{content:"＋"}
-details[open] summary::before{content:"−"}
-#stats{font-variant-numeric:tabular-nums}
-button:disabled{opacity:.55}
-@media (max-height:500px){
-  .center{gap:3px}
-  #tools button{min-height:44px;padding-block:6px}
-  #tools,.gauge,#msg{margin-bottom:4px}
-  body{padding-block:6px}
-}
-</style>
-</head>
-<body>
-<div id="phase"></div>
-
-<section class="center">
-  <div id="label" role="status">Accelero o no?</div>
-  <div id="sub">Da passeggero, fissa il telefono al supporto e premi Inizia a veicolo fermo. Lo schermo diventa verde in accelerazione, rosso in frenata e blu a velocità costante.</div>
-  <div id="speed" hidden><span id="kmh"></span><small>km/h</small></div>
-  <div id="value" hidden><span id="acceleration"></span><small>m/s²</small></div>
-</section>
-
-<div class="gauge" id="gauge"><i id="gp"></i><i id="gn"></i><b></b></div>
-<div id="msg" aria-live="polite"></div>
-<label id="gpsOption"><input type="checkbox" id="gps" checked> Mostra la velocità GPS</label>
-
-<div id="tools" hidden>
-  <button id="recal">Ricalibra</button>
-  <button id="flip">Inverti</button>
-  <button id="stop">Termina</button>
-</div>
-<label id="thrBox" hidden>Soglia di rilevamento: <output id="thrOut">0,80</output> m/s² (più bassa = più reattivo, ma più instabile)
-  <input type="range" id="thr" min="0.3" max="2" step="0.05" value="0.8">
-</label>
-<details id="diagnostics" hidden>
-  <summary>Stato dei sensori</summary>
-  <div id="stats"></div>
-</details>
-<button class="big" id="go">Inizia</button>
-
-<script type="module" src="app.mjs"></script>
-</body>
+<!doctype html>
+<html lang="it" data-type="software" data-motion>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Accelero?" />
+    <meta name="theme-color" content="#1c1c1e" />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta
+      name="description"
+      content="Accelerazione e frenata a schermo intero. Velocità GPS facoltativa."
+    />
+    <title>Accelero o no?</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <button id="info" aria-label="Stato dei sensori" aria-haspopup="dialog">
+          <!-- @license lucide-static v1.93.0 - ISC -->
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-info"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+        </button>
+        <span id="phase">Accelero o no?</span>
+        <button id="stop" aria-label="Termina misurazione">Termina</button>
+      </header>
+      <section id="readout">
+        <h1 id="label" role="status">Accelero o no?</h1>
+        <p id="sub">
+          Da passeggero, fissa il telefono al supporto. Premi Inizia a veicolo fermo e attendi 1
+          secondo.
+        </p>
+        <div id="measurements">
+          <div id="value" hidden><span id="acceleration"></span><small>m/s²</small></div>
+          <div id="speed" hidden><span id="kmh"></span><small>km/h</small></div>
+        </div>
+        <div id="gauge" aria-hidden="true">
+          <div id="track"><i id="gn"></i><i id="gp"></i></div>
+          <b></b>
+        </div>
+      </section>
+      <div id="msg" role="status"></div>
+      <footer>
+        <label id="gpsOption" for="gps"
+          >Mostra velocità GPS<input type="checkbox" id="gps" checked
+        /></label>
+        <button id="go">Inizia</button>
+        <div id="tools" hidden>
+          <button id="recal">
+            <!-- @license lucide-static v1.93.0 - ISC -->
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-rotate-ccw"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            Ricalibra
+          </button>
+          <button id="flip">
+            <!-- @license lucide-static v1.93.0 - ISC -->
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-arrow-left-right"
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M8 3 4 7l4 4" />
+              <path d="M4 7h16" />
+              <path d="m16 21 4-4-4-4" />
+              <path d="M20 17H4" />
+            </svg>
+            Inverti
+          </button>
+        </div>
+      </footer>
+    </main>
+    <dialog id="diagnostics" aria-labelledby="sensorTitle">
+      <form method="dialog">
+        <h2 id="sensorTitle">Stato dei sensori</h2>
+        <button aria-label="Chiudi">
+          <!-- @license lucide-static v1.93.0 - ISC -->
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-x"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </form>
+      <p id="stats"></p>
+      <p>
+        Se accelerazione e frenata sono scambiate, premi Inverti. Se sposti il telefono, ricalibra a
+        veicolo fermo.
+      </p>
+      <p>
+        La sensibilità si adatta alle vibrazioni del veicolo. Il simbolo ≈ indica che la velocità è
+        stimata.
+      </p>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+  </body>
 </html>
