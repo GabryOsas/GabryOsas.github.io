@@ -34,7 +34,7 @@
   }
 
   function layout() {
-    W = innerWidth; H = innerHeight; D = Math.hypot(W, H);
+    W = root.clientWidth; H = root.clientHeight; D = Math.hypot(W, H);
     dpr = Math.min(devicePixelRatio || 1, 2);
     liveCanvas.width = W * dpr; liveCanvas.height = H * dpr;
     live.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -764,13 +764,10 @@
   }
 
   layout();
-  let resizing, lastW = innerWidth;
-  addEventListener("resize", () => {
-    if (innerWidth === lastW && Math.abs(innerHeight - H) < 160) return; // phone address bar
-    lastW = innerWidth;
-    clearTimeout(resizing);
-    resizing = setTimeout(layout, 150);
-  });
+  // Only rebuild the star field when its CSS box actually changes.
+  new ResizeObserver(() => {
+    if (root.clientWidth !== W || root.clientHeight !== H) layout();
+  }).observe(root);
   if (still) return;
 
   const asked = new URLSearchParams(location.search).get("cielo");

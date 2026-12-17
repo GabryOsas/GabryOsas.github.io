@@ -27,7 +27,10 @@ body {
 
 .sky {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  /* Cover the full screen even before mobile browser bars retract. */
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(#060910, #0a101c 60%, #101a2b);
