@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pagina non trovata · Gabriele Muià</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#070a12">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css?v=3">
+  <style>
+    main.lost {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0;
+      max-width: 640px;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding-block: calc(48px + env(safe-area-inset-top)) calc(48px + env(safe-area-inset-bottom));
+    }
+    .lost .code { color: var(--quiet); font-size: 17px; font-variant-numeric: tabular-nums; letter-spacing: 0.08em; }
+    .lost h1 { margin-top: 8px; }
+    .lost p { max-width: 460px; margin-top: 16px; text-wrap: pretty; }
+    .lost .home { margin-top: 28px; }
+    .lost .home a {
+      color: var(--text);
+      text-decoration: underline;
+      text-decoration-color: var(--quiet);
+      text-underline-offset: 4px;
+      transition: text-decoration-color .15s;
+    }
+    .lost .home a:hover { text-decoration-color: currentColor; }
+  </style>
+  <script defer src="/sky.js"></script>
+</head>
+<body>
+  <!-- the page that isn't here went supernova: the sky shows it -->
+  <div class="sky" id="sky" data-cielo="supernova" aria-hidden="true"></div>
+
+  <main class="lost">
+    <p class="code">404</p>
+    <h1 data-t="title">Pagina non trovata.</h1>
+    <p data-t="text">Era qui, poi è esplosa. Guarda il cielo: ne resterà solo una nebulosa.</p>
+    <p class="home"><a href="/" data-t="home">Torna al portfolio</a></p>
+  </main>
+
+  <script>
+    (() => {
+      const T = {
+        en: { title: "Page not found.", text: "It was here, then it went supernova. Watch the sky: only a nebula will be left.", home: "Back to the portfolio", doc: "Page not found · Gabriele Muià" },
+      };
+      let lang = null;
+      try { lang = localStorage.getItem("lang"); } catch {}
+      lang = lang || ((navigator.language || "it").toLowerCase().startsWith("it") ? "it" : "en");
+      if (!T[lang]) return;
+      document.documentElement.lang = lang;
+      document.title = T[lang].doc;
+      document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T[lang][el.dataset.t]; });
+    })();
+  </script>
+</body>
+</html>

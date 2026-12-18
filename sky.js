@@ -1,9 +1,10 @@
 // Night sky: the Milky Way drawn star by star (positions from a photograph by ESO/S. Brunier),
 // shooting stars, and now and then one rarer event at a time.
 // To call one at once add ?cielo= and its name to the address: aurora, supernova, andromeda,
-// pioggia, cometa, costellazione, satellite, starlink.
+// pioggia, cometa, costellazione, satellite, starlink. A page can also ask with data-cielo on #sky.
 (() => {
   const root = document.getElementById("sky");
+  const here = document.currentScript.src;                          // files are found next to this script, from any page
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const R = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -136,8 +137,9 @@
 
     function scatter() {
       // with two columns the core sits exactly in the gap between them, with one it runs along the right side
-      const left = document.querySelector(".me").getBoundingClientRect(), right = document.querySelector(".work").getBoundingClientRect();
-      const wide = right.left > left.right, a = (wide ? 101 : 106) * Math.PI / 180;
+      const me = document.querySelector(".me"), work = document.querySelector(".work");
+      const left = me && me.getBoundingClientRect(), right = work && work.getBoundingClientRect();
+      const wide = !!(left && right && right.left > left.right), a = (wide ? 101 : 106) * Math.PI / 180;
       cam = {
         core: wide ? [(left.right + right.left) / 2 / W + 0.004, 0.64] : [0.84, 0.62],
         tilt: [Math.cos(a), Math.sin(a)],
@@ -210,7 +212,7 @@
       scatter();
       if (still) { shown = 1; draw(1); }
     };
-    img.src = "assets/milkyway-map.webp";
+    img.src = new URL("assets/milkyway-map.webp", here).href;
 
     const turned = () => 0.1 * Math.sin(now * 2 * Math.PI / 600);   // the sky turns, very slowly
 
@@ -920,7 +922,7 @@
   }).observe(root);
   if (still) return;
 
-  const asked = new URLSearchParams(location.search).get("cielo");
+  const asked = new URLSearchParams(location.search).get("cielo") || root.dataset.cielo;   // a page can ask for one too
   if (Object.hasOwn(EVENTS, asked || "")) { nextEvent = 0.5; bag = [asked]; }
 
   let last = performance.now();

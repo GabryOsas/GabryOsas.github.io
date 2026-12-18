@@ -170,12 +170,22 @@ h3 { color: var(--text); font-size: 18px; font-weight: 600; line-height: 1.4; }
 
 /* Scryvia: the name keeps changing its handwriting */
 .shapeshift span {
+  --base: 18.5px;                     /* where the baseline sits in the box */
+  position: relative;
   display: inline-block;
   width: 120px;
   height: 26px;
   line-height: 26px;
   white-space: nowrap;
   vertical-align: bottom;
+}
+.shapeshift .hand {
+  position: absolute;
+  overflow: visible;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 3;                    /* as heavy as the bold title around it */
+  stroke-linejoin: round;
 }
 
 footer {

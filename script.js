@@ -286,40 +286,28 @@
     });
   });
 
-  /* ---------- Scryvia: a name that can't pick a handwriting ---------- */
+  /* ---------- Scryvia: a name that can't pick a handwriting ----------
+     The word is already drawn in 40 handwritings, as shapes in one small file
+     (assets/scryvia.json, made by tools/scryvia.py): no fonts to download. */
 
-  // font → size tweak, so thin scripts and chunky display faces look about the same size
-  const FONTS = {
-    "Caveat": 1.2, "Dancing Script": 1.1, "Pacifico": 0.95, "Homemade Apple": 0.85, "Permanent Marker": 0.95,
-    "Shadows Into Light": 1.15, "Indie Flower": 1.05, "Satisfy": 1.1, "Great Vibes": 1.25, "Sacramento": 1.35,
-    "Kalam": 1, "Reenie Beanie": 1.35, "La Belle Aurore": 1.05, "Nothing You Could Do": 0.95, "Cedarville Cursive": 1,
-    "Mrs Saint Delafield": 1.4, "Rock Salt": 0.8, "Zeyada": 1.3, "Allura": 1.25, "Parisienne": 1.1,
-    "Yellowtail": 1.1, "Kaushan Script": 1, "Marck Script": 1.1, "Playfair Display": 1, "UnifrakturMaguntia": 1.05,
-    "Special Elite": 1, "Press Start 2P": 0.62, "Monoton": 0.85, "Cinzel": 0.95, "Lobster": 1.05,
-    "Abril Fatface": 1, "Bodoni Moda": 1, "VT323": 1.3, "Silkscreen": 0.9, "Major Mono Display": 0.8,
-    "Fraunces": 1, "Pinyon Script": 1.1, "Italianno": 1.4, "Meddon": 0.8, "Herr Von Muellerhoff": 1.4,
-  };
+  function startShapeshift(shapes) {
+    const name = $("#scryvia-name"), card = name.closest("li");
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path");
+    svg.setAttribute("class", "hand");
+    svg.append(path);
 
-  function startShapeshift() {
-    const name = $("#scryvia-name");
-    const card = name.closest("li");
-    if (!name || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const families = Object.keys(FONTS);
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?" +
-      families.map(f => "family=" + f.replace(/ /g, "+")).join("&") + "&text=Scryvia&display=block";
-    document.head.append(link);
-
-    let queue = [], last = "", visible = false, fast = false, t = null;
+    let queue = [], last = -1, visible = false, fast = false, t = null;
     const next = () => {
-      if (!queue.length) queue = families.slice().sort(() => Math.random() - 0.5);
-      let f = queue.pop();
-      if (f === last && queue.length) f = queue.pop();
-      last = f;
-      name.style.fontFamily = `"${f}", var(--sans)`;
-      name.style.fontSize = (FONTS[f] * 1.12).toFixed(3) + "em";
+      if (!queue.length) queue = shapes.map((_, i) => i).sort(() => Math.random() - 0.5);
+      let i = queue.pop();
+      if (i === last && queue.length) i = queue.pop();
+      last = i;
+      const [x, y, w, h, d] = shapes[i];                          // 64 units = 1em of the title
+      svg.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+      Object.assign(svg.style, { left: x / 64 + "em", top: `calc(var(--base) + ${y / 64}em)`, width: w / 64 + "em", height: h / 64 + "em" });
+      path.setAttribute("d", d);
+      if (!svg.isConnected) name.replaceChildren(svg);
     };
     const loop = () => {
       clearTimeout(t);
@@ -327,21 +315,19 @@
       next();
       t = setTimeout(loop, fast ? 120 : 900);
     };
-
-    link.onload = () => {
-      Promise.allSettled(families.map(f => document.fonts.load(`16px "${f}"`, "Scryvia"))).then(() => {
-        name.parentElement.classList.add("alive");
-        new IntersectionObserver(([e]) => { visible = e.isIntersecting; loop(); }).observe(card);
-      });
-    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; loop(); }).observe(card);
     card.addEventListener("pointerenter", () => { fast = true; loop(); });
     card.addEventListener("pointerleave", () => { fast = false; });
   }
 
-  // only fetch the fonts once the card is getting close to the screen
-  new IntersectionObserver((entries, obs) => {
-    if (entries[0].isIntersecting) { obs.disconnect(); startShapeshift(); }
-  }, { rootMargin: "300px" }).observe($("#scryvia-name"));
+  // only fetch the shapes once the card is getting close to the screen
+  if (!still.matches) {
+    new IntersectionObserver((entries, obs) => {
+      if (!entries[0].isIntersecting) return;
+      obs.disconnect();
+      fetch("assets/scryvia.json").then(r => r.json()).then(startShapeshift, () => {});
+    }, { rootMargin: "300px" }).observe($("#scryvia-name"));
+  }
 
   render();
 })();
