@@ -1,7 +1,7 @@
 // Night sky: the Milky Way drawn star by star (positions from a photograph by ESO/S. Brunier),
 // shooting stars, and now and then one rarer event at a time.
 // To call one at once add ?cielo= and its name to the address: aurora, supernova, andromeda,
-// pioggia, cometa, costellazione, satellite, starlink. A page can also ask with data-cielo on #sky.
+// pioggia, cometa, costellazione, satellite, starlink.
 (() => {
   const root = document.getElementById("sky");
   const here = document.currentScript.src;                          // files are found next to this script, from any page
@@ -447,13 +447,13 @@
 
   function drawSprite(s, x, y, w, h, angle, alpha) {
     if (!s.ready || alpha <= 0.002) return;
-    live.save();
-    live.globalCompositeOperation = "lighter";
     live.globalAlpha = clamp(alpha);
-    live.translate(x, y);
-    if (angle) live.rotate(angle);
-    live.drawImage(s.image, -w / 2, -h / 2, w, h);
-    live.restore();
+    if (angle) {
+      live.save();
+      live.translate(x, y); live.rotate(angle);
+      live.drawImage(s.image, -w / 2, -h / 2, w, h);
+      live.restore();
+    } else live.drawImage(s.image, x - w / 2, y - h / 2, w, h);
   }
 
   /* ---------- nebulae ----------
@@ -573,6 +573,22 @@
     });
   }
 
+  // The same glow as shine(), made once for each colour and then only drawn: cheap every frame.
+  const glows = {};
+  function glow(x, y, r, rgb, alpha) {
+    if (alpha <= 0.003) return;
+    const key = rgb.join();
+    if (!glows[key]) {
+      const c = document.createElement("canvas"); c.width = c.height = 128;
+      const g = c.getContext("2d"), grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      for (const [s, a] of [[0, 1], [0.08, 0.62], [0.2, 0.26], [0.45, 0.07], [1, 0]]) grad.addColorStop(s, `rgba(${rgb},${a})`);
+      g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+      glows[key] = c;
+    }
+    live.globalAlpha = clamp(alpha);
+    live.drawImage(glows[key], x - r, y - r, r * 2, r * 2);
+  }
+
   function shine(x, y, r, rgb, alpha) {
     const g = live.createRadialGradient(x, y, 0, x, y, r);
     for (const [s, a] of [[0, 1], [0.08, 0.62], [0.2, 0.26], [0.45, 0.07], [1, 0]]) g.addColorStop(s, `rgba(${rgb},${(a * clamp(alpha)).toFixed(3)})`);
@@ -640,7 +656,8 @@
       if (img.bake(4) && !boom && t > 2.5) boom = t;
       const s = boom ? t - boom : -1;                               // seconds since the explosion
       const flash = s < 0 ? 0.1 * smooth(t / 1.5) : s < 0.9 ? 0.1 + 0.9 * smooth(s / 0.9) : Math.exp(-(s - 0.9) / 5.5);
-      const cool = clamp((s - 1) / 9), rgb = cool < 0.5 ? mix([214, 228, 255], [255, 240, 214], cool * 2) : mix([255, 240, 214], [255, 168, 112], cool * 2 - 1);
+      const cool = Math.round(clamp((s - 1) / 9) * 12) / 12;     // in 13 steps, so each colour's glow is made only once
+      const rgb = cool < 0.5 ? mix([214, 228, 255], [255, 240, 214], cool * 2) : mix([255, 240, 214], [255, 168, 112], cool * 2 - 1);
       if (s > 1.2 && !left) {                                       // from here on the nebula looks after itself
         left = true;
         const [dx, dy] = milkyWay.drift();
@@ -648,10 +665,7 @@
         if (remnants.length > 3) remnants[0].life = Math.min(remnants[0].life, remnants[0].age + 40);   // the oldest makes room
       }
       const out = s < 0 ? 1 : smooth((life - s) / 10);
-      live.save();
-      live.globalCompositeOperation = "lighter";
-      if (flash * out > 0.003) shine(spot.x, spot.y, 5 + max * 1.15 * Math.sqrt(flash), rgb, 0.95 * Math.pow(flash, 0.6) * out);
-      live.restore();
+      glow(spot.x, spot.y, 5 + max * 1.15 * Math.sqrt(flash), rgb, 0.95 * Math.pow(flash, 0.6) * out);
       dot(spot.x, spot.y, 0.8 + 1.9 * Math.sqrt(flash), `rgb(${rgb})`, Math.min(1, 0.25 + flash * 1.4) * out * smooth(t / 1.5));
       return s < life;
     };
@@ -922,14 +936,16 @@
   }).observe(root);
   if (still) return;
 
-  const asked = new URLSearchParams(location.search).get("cielo") || root.dataset.cielo;   // a page can ask for one too
+  const asked = new URLSearchParams(location.search).get("cielo");
   if (Object.hasOwn(EVENTS, asked || "")) { nextEvent = 0.5; bag = [asked]; }
 
+  // At most 60 frames a second: on 120 Hz screens that is half the work, and a slow sky looks the same.
   let last = performance.now();
   requestAnimationFrame(function loop(ts) {
+    requestAnimationFrame(loop);
+    if (ts - last < 1000 / 66) return;
     const dt = clamp((ts - last) / 1000, 0, 0.05);   // a hidden tab just pauses the sky
     last = ts;
     step(dt);
-    requestAnimationFrame(loop);
   });
 })();
