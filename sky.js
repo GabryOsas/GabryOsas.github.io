@@ -39,6 +39,7 @@
     liveCanvas.width = W * dpr; liveCanvas.height = H * dpr;
     live.setTransform(dpr, 0, 0, dpr, 0, 0);
     milkyWay.layout();
+    for (const n of remnants) n.life = Math.min(n.life, n.age + 3);
   }
 
   /* ---------- Milky Way ----------
@@ -365,6 +366,10 @@
       range.selectNodeContents(el);
       for (const b of el.matches(".photo") ? [el.getBoundingClientRect()] : range.getClientRects()) boxes.push(b);
     }
+    for (const n of remnants) {                                   // and from the nebulae already there
+      const h = (n.w || n.size) * 0.38;
+      boxes.push({ left: n.x - h, right: n.x + h, top: n.y - h, bottom: n.y + h });
+    }
     const pad = cornersOnly ? 26 : 4;                             // how far it keeps from text and photo
     let best = null, least = 0.1;
     for (let i = 0; i < (cornersOnly ? 900 : 160); i++) {
@@ -396,31 +401,174 @@
     const top = g(xi, yi) + (g(xi + 1, yi) - g(xi, yi)) * fx, low = g(xi, yi + 1) + (g(xi + 1, yi + 1) - g(xi, yi + 1)) * fx;
     return top + (low - top) * fy;
   }
-  const clouds = (x, y) => (noise(x, y) * 8 + noise(x * 2.1 + 9, y * 2.1 + 4) * 4 + noise(x * 4.3 + 3, y * 4.3 + 8) * 2 + noise(x * 8.7 + 1, y * 8.7 + 6)) / 15;
 
-  // Computes a small glowing image once, pixel by pixel; light(x, y) returns [r, g, b] from 0 to 1.
+  // A small glowing image, computed pixel by pixel; light(x, y) returns [r, g, b] from 0 to 1.
+  // It is built a few rows at a time (bake() works for a few milliseconds each frame), so the sky never
+  // freezes while it is made, and it is kept once ready.
   const sprites = {};
-  function sprite(name, w, h, light) {
+  function sprite(name, w, h, light, finish) {
     if (sprites[name]) return sprites[name];
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     const ctx = c.getContext("2d"), img = ctx.createImageData(w, h);
-    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
-      const rim = smooth(Math.min(x, y, w - 1 - x, h - 1 - y) / (h * 0.16));          // never a visible edge
-      const p = light(x / (w - 1), y / (h - 1)).map(v => clamp(v * rim)), a = Math.max(...p, 1e-4);
-      for (let k = 0; k < 3; k++) img.data[i + k] = p[k] / a * 255;
-      img.data[i + 3] = a * 255 + Math.random() - 0.5;
-    }
-    ctx.putImageData(img, 0, 0);
-    return (sprites[name] = c);
+    const rows = (function* () {
+      for (let y = 0, i = 0; y < h; y++) {
+        for (let x = 0; x < w; x++, i += 4) {
+          const rim = smooth(Math.min(x, y, w - 1 - x, h - 1 - y) / (h * 0.16));        // never a visible edge
+          const p = light(x / (w - 1), y / (h - 1));
+          const r = clamp(p[0] * rim), g = clamp(p[1] * rim), b = clamp(p[2] * rim), a = Math.max(r, g, b, 1e-4);
+          img.data[i] = r / a * 255; img.data[i + 1] = g / a * 255; img.data[i + 2] = b / a * 255;
+          img.data[i + 3] = a * 255 + Math.random() - 0.5;
+        }
+        yield;
+      }
+      ctx.putImageData(img, 0, 0);
+      if (finish) finish(ctx);
+    })();
+    const s = sprites[name] = {
+      image: c, width: w, height: h, ready: false,
+      bake(ms = 5) {
+        if (s.ready) return true;
+        const end = performance.now() + ms;
+        while (performance.now() < end) {
+          if (rows.next().done) {
+            s.ready = true;
+            // a bitmap stays on the graphics card: much cheaper to draw every frame than a canvas
+            if (window.createImageBitmap) createImageBitmap(c).then(b => { s.image = b; }, () => {});
+            return true;
+          }
+        }
+        return false;
+      },
+    };
+    return s;
   }
 
-  function drawSprite(img, x, y, w, h, angle, alpha) {
+  function drawSprite(s, x, y, w, h, angle, alpha) {
+    if (!s.ready || alpha <= 0.002) return;
     live.save();
     live.globalCompositeOperation = "lighter";
     live.globalAlpha = clamp(alpha);
-    live.translate(x, y); live.rotate(angle);
-    live.drawImage(img, -w / 2, -h / 2, w, h);
+    live.translate(x, y);
+    if (angle) live.rotate(angle);
+    live.drawImage(s.image, -w / 2, -h / 2, w, h);
     live.restore();
+  }
+
+  /* ---------- nebulae ----------
+     What a supernova leaves behind, and it stays in the sky for a few minutes. No two are alike:
+     a thin shell of filaments, a cloud lit from inside by its pulsar, a ring, a shell that has burst
+     open on one side, or one blown into two lobes. The colours are those of the gases that glow in real
+     ones: hydrogen red, oxygen teal, sulphur orange, and the blue light of a pulsar. */
+
+  const NG = Float32Array.from({ length: 65536 }, Math.random);
+  function vnoise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    let fx = x - xi, fy = y - yi;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    const a = (yi & 255) << 8, b = ((yi + 1) & 255) << 8, x0 = xi & 255, x1 = (xi + 1) & 255;
+    const top = NG[a | x0] + (NG[a | x1] - NG[a | x0]) * fx, low = NG[b | x0] + (NG[b | x1] - NG[b | x0]) * fx;
+    return top + (low - top) * fy;
+  }
+  function fbm(x, y, octaves) {                                    // each octave turned a little: no grid lines
+    let sum = 0, amp = 1, total = 0;
+    for (let i = 0; i < octaves; i++) {
+      sum += vnoise(x, y) * amp; total += amp; amp *= 0.5;
+      const nx = x * 1.62 + y * 1.18 + 17.3; y = y * 1.62 - x * 1.18 + 9.1; x = nx;
+    }
+    return sum / total;
+  }
+
+  //                rim (shock front)    filaments            inside
+  const GASES = [
+    [[0.3, 0.88, 0.95], [1, 0.3, 0.4], [0.5, 0.42, 1]],             // oxygen teal round hydrogen red, like the Veil
+    [[0.3, 0.6, 1], [1, 0.72, 0.32], [0.5, 1, 0.78]],               // gold and blue, as in Hubble's colour scheme
+    [[1, 0.42, 0.3], [1, 0.58, 0.28], [0.42, 0.6, 1]],              // orange web over blue light, like the Crab
+    [[0.95, 0.38, 0.8], [1, 0.34, 0.38], [0.35, 0.75, 1]],          // rose
+    [[0.5, 0.52, 1], [0.28, 0.9, 0.85], [1, 0.5, 0.72]],            // violet and ice
+    [[0.42, 1, 0.62], [1, 0.36, 0.5], [0.45, 0.62, 1]],             // green oxygen, red hydrogen
+  ];
+  const SHAPES = ["shell", "pulsar", "ring", "open", "lobes"];
+  let shapeBag = [], gasBag = [];
+  const draw1 = (bag, all) => { if (!bag.length) bag.push(...all.map((_, i) => i).sort(() => Math.random() - 0.5)); return all[bag.pop()]; };
+
+  // A new nebula, as a sprite to bake. Its shell sits at about two thirds of the image's half-width.
+  // Soft gas, not lines: billowing clouds, long threads that run along the shell, dark lanes of dust,
+  // and colours that blend into each other from one region to the next.
+  function nebula(px, wanted) {
+    const shape = wanted || draw1(shapeBag, SHAPES);
+    let [rim, fil, core] = draw1(gasBag, GASES);
+    if (Math.random() < 0.3) [rim, fil] = [fil, rim];
+    const turn = R(0, 6.28), ct = Math.cos(turn), st = Math.sin(turn);
+    const flat = shape === "lobes" ? 1 : shape === "pulsar" ? R(0.62, 0.78) : R(0.8, 1);
+    const ox = R(0, 200), oy = R(0, 200), lumpy = R(0.16, 0.34), thick = R(0.12, 0.22);
+    const side = R(0, 6.28), lit = R(0, 6.28), bright = R(1, 1.2), dusty = R(0.25, 0.5);
+    const img = sprite("nebula" + Math.random(), px, px, (u, v) => {
+      u = u * 2 - 1; v = v * 2 - 1;
+      const x = u * ct + v * st, y = (v * ct - u * st) / flat;
+      const r = Math.hypot(x, y), th = Math.atan2(y, x), cx = Math.cos(th), cy = Math.sin(th);
+      // the edge is never a circle: it bulges and dents along the way
+      let R0 = 0.6 * (1 + lumpy * (fbm(cx * 1.3 + ox, cy * 1.3 + oy, 3) - 0.5));
+      let broken = 1;
+      if (shape === "lobes") R0 *= 0.42 + 0.78 * Math.pow(Math.abs(cx), 1.3);
+      if (shape === "open") {                                        // burst out on one side, where the gas was thinner
+        const d = smooth((Math.cos(th - side) - 0.2) / 0.8);
+        R0 *= 1 + 0.55 * d; broken = 1 - 0.85 * d;
+      }
+      const q = r / R0;
+      // the gas is pushed around: warp the place where it is looked up
+      const wx = fbm(x * 1.8 + ox + 5, y * 1.8 + oy, 3) - 0.5, wy = fbm(x * 1.8 + oy + 11, y * 1.8 + ox + 3, 3) - 0.5;
+      const fx = x + wx * 0.5, fy = y + wy * 0.5;
+      const cloud = smooth((fbm(fx * 2.6 + ox, fy * 2.6 + oy, 5) - 0.32) / 0.42);
+      // threads: fine across the shell, long along it (two lookups hide the seam where the angle wraps)
+      const al = th / 6.2832 + 0.5, aq = q * 11 + wx * 6 + wy * 4;
+      const t1 = fbm(al * 22 + ox, aq, 3), t2 = fbm(((al + 0.5) % 1) * 22 + ox + 50, aq, 3);
+      const thread = smooth((t1 + (t2 - t1) * Math.abs(2 * al - 1) - 0.45) / 0.35);
+      const dust = smooth((fbm(fx * 4.5 + ox + 300, fy * 4.5 + oy, 4) - 0.56) / 0.12);
+      const sideLit = 0.5 + 0.5 * smooth((Math.cos(th - lit) + 1) / 1.6);   // one side always shines brighter
+      const tint = smooth((fbm(x * 1.3 + ox + 500, y * 1.3 + oy, 3) - 0.36) / 0.28);
+      const front = q < 1 ? Math.exp(-(1 - q) / thick) : Math.exp(-Math.pow((q - 1) / 0.07, 2));
+      const within = 1 - smooth((q - 0.8) / 0.35);
+      let a = 0, b = 0, c = 0;
+      const add = (col, k) => { a += col[0] * k; b += col[1] * k; c += col[2] * k; };
+      const gas = (k, edge) => {                                     // where the gas is, colours blend by region
+        const m = clamp(tint * 0.75 + edge * 0.45);
+        add(fil, k * (1 - m)); add(rim, k * m);
+      };
+      if (shape === "pulsar") {
+        add(core, 0.38 * Math.exp(-q * q * 2.6) * (0.6 + 0.6 * cloud));
+        gas(0.75 * within * Math.pow(cloud, 1.4) * (0.7 + 0.4 * thread), 0.15 * front);
+      } else if (shape === "ring") {
+        const band = Math.exp(-Math.pow((q - 0.78) / 0.2, 2));
+        add(core, 0.3 * (1 - smooth((q - 0.1) / 0.65)) * (0.6 + 0.5 * cloud));
+        gas(0.7 * band * sideLit * (0.35 + 0.65 * cloud), smooth((q - 0.75) / 0.3));
+      } else {
+        gas(0.85 * broken * sideLit * front * (0.3 + 0.7 * cloud) * (0.6 + 0.55 * thread), front);
+        gas(0.16 * within * cloud * (0.4 + 0.6 * broken), 0);           // thinner gas filling the inside
+        add(core, (shape === "lobes" ? 0.14 : 0.05) * (1 - smooth(q / 0.9)) * (0.5 + 0.7 * cloud));
+      }
+      const k = 1.5 * bright * (1 - dusty * dust) * (1 - smooth((Math.hypot(u, v) - 0.78) / 0.22));
+      return [1 - Math.exp(-a * k), 1 - Math.exp(-b * k), 1 - Math.exp(-c * k)];
+    });
+    img.shape = shape;
+    return img;
+  }
+
+  // Nebulae left in the sky: they keep growing a little, turn with the Milky Way, and fade after a few minutes.
+  let remnants = [];
+
+  function drawRemnants(dt) {
+    const [dx, dy] = milkyWay.drift();
+    remnants = remnants.filter(n => {
+      n.age += dt;
+      if (n.age > n.life) return false;
+      const grow = 0.12 + 0.88 * (1 - Math.exp(-n.age / 11)) + n.age / 2400;     // fast at first, then hardly at all
+      const w = n.size * grow, light = 0.95 - 0.25 * smooth((n.age - 8) / 40);    // young ones are brighter
+      n.x = n.x0 + dx - n.dx; n.y = n.y0 + dy - n.dy; n.w = w;
+      const fade = smooth(n.age / 4) * smooth((n.life - n.age) / 50);
+      drawSprite(n.img, n.x, n.y, w, w, 0, light * fade);
+      if (n.pulsar) dot(n.x, n.y, 0.9, "#dfe8ff", 0.7 * fade);   // what is left of the star
+      return true;
+    });
   }
 
   function shine(x, y, r, rgb, alpha) {
@@ -439,8 +587,8 @@
     const size = clamp(D * 0.062, 62, 118);
     const spot = freeSpot(size, size * 0.8, true, true);
     if (!spot) return null;
-    const px = Math.round(size * 1.5 * dpr), name = "andromeda" + px, fresh = !sprites[name];
-    const img = sprite(name, px, Math.round(px / 2), (u, v) => {
+    const px = Math.round(size * 1.5 * dpr);
+    const img = sprite("andromeda" + px, px, Math.round(px / 2), (u, v) => {
       const x = (u - 0.5) * 3, y = (v - 0.5) * 1.5, Y = y / 0.26, r = Math.hypot(x, Y), th = Math.atan2(Y, x);
       const wind = 2 * th - 9 * Math.log(r + 0.08), outside = smooth((r - 0.2) / 0.3);
       const disc = 0.3 * Math.exp(-r * 2) * (1 - smooth((r - 0.6) / 0.6)) * (1 + 0.28 * outside * Math.cos(wind));
@@ -448,21 +596,21 @@
       const core = 0.5 * Math.exp(-Math.hypot(x, y / 0.62) * 9) + 0.24 * Math.exp(-Math.hypot(x, y / 0.5) * 3.6);
       const warm = Math.exp(-r * 2.2);
       return [[0.66, 1], [0.78, 0.89], [1, 0.74]].map(([blue, gold]) => (disc * (1 - dust) * (blue + (gold - blue) * warm) + core * gold));
-    });
-    if (fresh) {                                                  // the same grain of tiny stars as the band
-      const ctx = img.getContext("2d");
+    }, ctx => {                                                   // the same grain of tiny stars as the band
+      const w = ctx.canvas.width, h = ctx.canvas.height;
       for (let i = 0; i < 260; i++) {
         const rr = -Math.log(1 - Math.random() * 0.93) * 0.36, a = R(0, 6.28);
         ctx.globalAlpha = 0.1 + 0.34 * Math.pow(Math.random(), 3);
         ctx.fillStyle = pick(["#cfdcff", "#ffffff", "#ffe9cc"]);
         ctx.beginPath();
-        ctx.arc((0.5 + rr * Math.cos(a) / 3) * img.width, (0.5 + rr * Math.sin(a) * 0.26 / 1.5) * img.height, 0.5 * dpr, 0, 7);
+        ctx.arc((0.5 + rr * Math.cos(a) / 3) * w, (0.5 + rr * Math.sin(a) * 0.26 / 1.5) * h, 0.5 * dpr, 0, 7);
         ctx.fill();
       }
-    }
+    });
     const life = R(50, 70), [x0, y0] = milkyWay.drift();
     let t = 0;
     return dt => {
+      if (!img.bake()) return true;                               // still being made: not on screen yet
       t += dt;
       const [x, y] = milkyWay.drift();
       drawSprite(img, spot.x + x - x0, spot.y + y - y0, size * 1.5, size * 0.75, -0.62, 0.72 * inOut(t, life, 14, 14));
@@ -471,39 +619,39 @@
   }
 
   /* A supernova: a faint star flares up in a second, cools from blue-white to orange,
-     and leaves a thin glowing shell that keeps growing until it is gone. */
+     and leaves a nebula that grows fast, then slowly, and stays for a few minutes after the star is gone.
+     ?cielo=supernova&nebulosa= and guscio, pulsar, anello, aperta or lobi asks for one shape. */
+  const SHAPE_NAMES = { guscio: "shell", pulsar: "pulsar", anello: "ring", aperta: "open", lobi: "lobes" };
+
   function supernova() {
-    const reach = clamp(D * 0.05, 40, 88);
-    const spot = fit(reach * 1.7, reach * 1.7, false);
+    const reach = clamp(D * 0.05, 40, 88) * R(0.85, 1.2);
+    const spot = fit(reach * 2.1, reach * 2.1, false);
     if (!spot) return null;
-    const img = sprite("remnant", 300, 300, (px, py) => {
-      const x = (px - 0.5) * 2.3, y = (py - 0.5) * 2.3, r = Math.hypot(x, y) || 1e-3;
-      const nx = x / r, ny = y / r, rr = r * (1 + 0.24 * (clouds(nx * 1.3 + 30, ny * 1.3 + 30) - 0.5));
-      // thin veils that follow the shell: they change fast outwards, slowly along the edge
-      const veil = (f, o) => Math.pow(1 - Math.abs(2 * clouds(nx * 1.7 + x * 1.2 + o, ny * 1.7 + rr * f + y * 1.2 + o) - 1), 4);
-      const shell = (R0, w) => rr < R0 ? Math.exp(-(R0 - rr) / w) : Math.exp(-Math.pow((rr - R0) / 0.05, 2));
-      const patch = smooth((clouds(nx * 1.1 + 70, ny * 1.1 + 70) - 0.3) / 0.35);
-      const outer = shell(0.8, 0.16) * (0.12 + 0.6 * veil(5, 50)) * (0.35 + 0.65 * patch), inner = shell(0.7, 0.24) * (0.05 + 0.6 * veil(7, 90)) * (1 - 0.6 * patch);
-      const fill = 0.1 * (1 - smooth(rr / 0.9));
-      return [outer * 0.34 + inner + fill * 0.75, outer * 0.8 + inner * 0.5 + fill * 0.8, outer * 0.95 + inner * 0.5 + fill];
-    });
-    const turn = R(0, 6.28), life = 40, max = reach * spot.k;
-    let t = 0;
+    const max = reach * spot.k, w = max * 2.6;
+    const shape = SHAPE_NAMES[new URLSearchParams(location.search).get("nebulosa")];
+    const img = nebula(Math.round(clamp(w * dpr * 0.75, 160, 340)), shape);
+    const life = 30;
+    let t = 0, boom = 0, left = false;
     return dt => {
       t += dt;
-      const s = t - 2.5;                                            // seconds since the explosion
+      // the nebula is made a little at a time while the star brightens; it goes off once that is done
+      if (img.bake(4) && !boom && t > 2.5) boom = t;
+      const s = boom ? t - boom : -1;                               // seconds since the explosion
       const flash = s < 0 ? 0.1 * smooth(t / 1.5) : s < 0.9 ? 0.1 + 0.9 * smooth(s / 0.9) : Math.exp(-(s - 0.9) / 5.5);
       const cool = clamp((s - 1) / 9), rgb = cool < 0.5 ? mix([214, 228, 255], [255, 240, 214], cool * 2) : mix([255, 240, 214], [255, 168, 112], cool * 2 - 1);
-      if (s > 1.2) {
-        const age = s - 1.2, size = max * (0.12 + 0.88 * (1 - Math.exp(-age / 11)));
-        drawSprite(img, spot.x, spot.y, size * 2.3, size * 2.3, turn, 0.8 * smooth(age / 4) * smooth((life - t) / 16));
+      if (s > 1.2 && !left) {                                       // from here on the nebula looks after itself
+        left = true;
+        const [dx, dy] = milkyWay.drift();
+        remnants.push({ img, x0: spot.x, y0: spot.y, x: spot.x, y: spot.y, dx, dy, size: w, age: 0, life: R(240, 360), pulsar: img.shape === "pulsar" });
+        if (remnants.length > 3) remnants[0].life = Math.min(remnants[0].life, remnants[0].age + 40);   // the oldest makes room
       }
+      const out = s < 0 ? 1 : smooth((life - s) / 10);
       live.save();
       live.globalCompositeOperation = "lighter";
-      shine(spot.x, spot.y, 5 + max * 1.15 * Math.sqrt(flash), rgb, 0.95 * Math.pow(flash, 0.6) * smooth((life - t) / 10));
+      if (flash * out > 0.003) shine(spot.x, spot.y, 5 + max * 1.15 * Math.sqrt(flash), rgb, 0.95 * Math.pow(flash, 0.6) * out);
       live.restore();
-      dot(spot.x, spot.y, 0.8 + 1.9 * Math.sqrt(flash), `rgb(${rgb})`, Math.min(1, 0.25 + flash * 1.4) * smooth((life - t) / 10) * smooth(t / 1.5));
-      return t < life;
+      dot(spot.x, spot.y, 0.8 + 1.9 * Math.sqrt(flash), `rgb(${rgb})`, Math.min(1, 0.25 + flash * 1.4) * out * smooth(t / 1.5));
+      return s < life;
     };
   }
 
@@ -524,6 +672,7 @@
     const life = R(36, 48), w = size * spot.k * 1.2, way = angle + Math.PI + R(-0.5, 0.5), speed = D / 480;
     let t = 0;
     return dt => {
+      if (!img.bake()) return true;
       t += dt;
       const go = (t - life / 2) * speed;
       drawSprite(img, spot.x + Math.cos(way) * go, spot.y + Math.sin(way) * go, w, w / 2, angle, 0.95 * inOut(t, life, 7, 8));
@@ -749,6 +898,7 @@
     now += dt;
     live.clearRect(0, 0, W, H);
     milkyWay.draw(dt);
+    drawRemnants(dt);
 
     if (event) {
       if (!event(dt)) { event = null; nextEvent = now + R(12, 35); }
