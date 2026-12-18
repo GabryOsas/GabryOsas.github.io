@@ -264,11 +264,12 @@ label {
   font-size: 19px;
   font-weight: 590;
 }
-#gpsOption {
+#gpsOption,
+.option {
   min-height: 46px;
   cursor: pointer;
 }
-#gps {
+input[type='checkbox'] {
   appearance: none;
   width: 50px;
   height: 30px;
@@ -277,7 +278,7 @@ label {
   padding: 3px;
   background: var(--line);
 }
-#gps::before {
+input[type='checkbox']::before {
   display: block;
   content: '';
   width: 24px;
@@ -286,10 +287,10 @@ label {
   background: white;
   transition: transform 0.19s var(--curve);
 }
-#gps:checked {
+input[type='checkbox']:checked {
   background: #249f5a;
 }
-#gps:checked::before {
+input[type='checkbox']:checked::before {
   transform: translateX(20px);
 }
 dialog {
@@ -318,6 +319,42 @@ h2 {
 }
 #stats {
   white-space: pre-line;
+  min-height: 1.45em;
+}
+#cues {
+  position: fixed;
+  pointer-events: none;
+  inset: 23% max(14px, 3.6vw, env(safe-area-inset-right)) 28%
+    max(14px, 3.6vw, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition:
+    transform 65ms linear,
+    opacity 180ms ease-out;
+}
+#cues > div {
+  display: flex;
+  justify-content: space-between;
+}
+#cues > div::before,
+#cues > div::after {
+  content: '';
+  width: clamp(6px, 1.9vw, 9px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+#cues > div:is(:first-child, :last-child) {
+  opacity: 0.72;
+}
+[data-phase='live'] #gauge {
+  width: 92%;
+}
+@media (max-width: 760px) {
+  h1.state {
+    font-size: 11.6vw;
+  }
 }
 @media (max-height: 670px) {
   .wrap {
@@ -352,8 +389,11 @@ h2 {
   }
 }
 @media (orientation: landscape) and (max-height: 520px) {
+  :root {
+    --cutout: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  }
   .wrap {
-    width: 92%;
+    width: calc(100% - 2 * (8vw + var(--cutout)));
     display: grid;
     grid-template-columns: 1.3fr 1fr;
     grid-template-rows: auto 1fr auto;
@@ -388,8 +428,16 @@ h2 {
   #readout {
     gap: 10px;
   }
+  #cues {
+    inset-inline: calc(3vw + var(--cutout));
+    inset-block: 26%;
+  }
   label {
     font-size: 14px;
+  }
+  #tools button {
+    font-size: clamp(14px, 2vw, 17px);
+    gap: 5px;
   }
 }
 @media (max-width: 365px) {
@@ -398,6 +446,12 @@ h2 {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  #cues {
+    display: none;
+  }
+  .option {
+    opacity: 0.6;
+  }
   *,
   *::before,
   *::after {

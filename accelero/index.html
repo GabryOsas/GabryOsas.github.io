@@ -18,6 +18,12 @@
   <body>
     <main>
       <section aria-label="Accelero o no?">
+        <div id="cues" aria-hidden="true" hidden>
+          <div></div>
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
         <div class="wrap">
           <header>
             <button id="info" aria-label="Stato dei sensori" aria-haspopup="dialog">
@@ -136,9 +142,16 @@
         </button>
       </form>
       <p id="stats"></p>
+      <label class="option" for="dots"
+        >Pallini di movimento<input type="checkbox" id="dots" checked
+      /></label>
       <p>
-        Se accelerazione e frenata sono scambiate, premi Inverti. Se sposti il telefono, ricalibra a
-        veicolo fermo.
+        I pallini seguono le curve. Con il GPS salgono in marcia avanti e scendono in retromarcia.
+        Il verso è stimato alla ripartenza dopo una sosta rilevata.
+      </p>
+      <p>
+        Se parti in retromarcia o il verso è sbagliato, premi Inverti. Se sposti il telefono,
+        ricalibra a veicolo fermo.
       </p>
       <p>
         La sensibilità si adatta alle vibrazioni del veicolo. Il simbolo ≈ indica che la velocità è

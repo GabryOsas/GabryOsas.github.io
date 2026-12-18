@@ -11,13 +11,7 @@ const format = new Intl.NumberFormat('it-IT', {
 const intro = $('sub').textContent;
 const speedEnabled = () => $('gps').checked;
 let detector, timer, geoId, lock, lastMotion, gpsDenied;
-let nextPaint = 0,
-  frame,
-  lastSample,
-  fps,
-  lag,
-  accuracy,
-  lastFix;
+let frame, lastSample, fps, lag, accuracy, lastFix;
 let session, phase;
 
 function text(id, value) {
@@ -26,6 +20,39 @@ function text(id, value) {
 
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+// Core Motion riporta la gravità con segno opposto alla convenzione web.
+const appleMotion =
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const cues = $('cues');
+function motionPreference() {
+  $('dots').disabled = reduce.matches;
+  $('dots').checked = !reduce.matches;
+  if (session) schedule();
+}
+motionPreference();
+reduce.addEventListener('change', motionPreference);
+
+function showCues(data) {
+  cues.hidden = !$('dots').checked || data.tilted || reduce.matches;
+  if (cues.hidden) return;
+  // Zona morta per le vibrazioni e saturazione morbida nelle curve strette.
+  const response = (a) => Math.sign(a) * Math.tanh(Math.max(0, Math.abs(a) - 0.19) / 1.6);
+  const x = response(data.lateral);
+  const thrust = response(data.a);
+  const travel = data.direction * Math.min(1, (data.speed ?? 0) / 1.2);
+  // In frenata i punti tornano verso il centro senza indicare il verso opposto.
+  const y = data.direction
+    ? travel * (2.6 + 2.3 * thrust * data.direction)
+    : data.state === 'stop'
+      ? 0
+      : thrust * 3;
+  cues.style.transform = `translate3d(${(2.1 * x).toFixed(2)}vw,${(-y).toFixed(2)}vh,0)`;
+  cues.style.opacity = (
+    0.32 +
+    0.42 * Math.max(Math.abs(x), Math.abs(thrust), Math.abs(travel) * 0.45)
+  ).toFixed(2);
+}
 let lastTone = -Infinity,
   toneTimer;
 function screen(state) {
@@ -48,6 +75,8 @@ function screen(state) {
 }
 function reading(data) {
   screen(data.state);
+  showCues(data);
+  text('phase', data.direction < 0 ? 'Retromarcia' : 'In ascolto');
   const title = labels[data.state];
   if ($('label').textContent !== title) {
     text('label', title);
@@ -61,8 +90,9 @@ function reading(data) {
     'kmh',
     data.speed === null ? '—' : (data.gps === 'estimate' ? '≈' : '') + Math.round(data.speed * 3.6),
   );
-  text('acceleration', format.format(data.a));
-  const size = Math.max(-1, Math.min(1, data.a / 4));
+  const along = data.direction < 0 ? -data.a : data.a;
+  text('acceleration', format.format(along));
+  const size = Math.max(-1, Math.min(1, along / 4));
   $('gp').style.transform = 'scaleX(' + Math.max(0, size).toFixed(3) + ')';
   $('gn').style.transform = 'scaleX(' + Math.max(0, -size).toFixed(3) + ')';
 }
@@ -78,7 +108,7 @@ function showPhase(key) {
     launch: [
       'Passo 2 di 2',
       'Attendo la partenza',
-      'Alla prima accelerazione rileverò la direzione di marcia.',
+      'Parti in avanti per calibrare il verso. Se parti in retromarcia, premi Inverti dopo la partenza.',
     ],
     lost: ['In pausa', 'Nessun dato dai sensori', 'Controlla i permessi dei sensori nel browser.'],
     live: ['In ascolto', '', ''],
@@ -96,11 +126,14 @@ function showPhase(key) {
   $('flip').disabled = !live;
   $('recal').disabled = key === 'rest';
   $('go').hidden = $('gpsOption').hidden = !idle;
-  if (!live) screen('idle');
+  if (!live) {
+    cues.hidden = true;
+    screen('idle');
+  }
 }
 
 function calibrate() {
-  detector = createDetector();
+  detector = createDetector({ gravitySign: appleMotion ? -1 : 1 });
   lastMotion = clock();
   lastSample = fps = lag = accuracy = lastFix = undefined;
   showPhase('rest');
@@ -144,8 +177,13 @@ function onMotion(event) {
 
 function onGps({ coords, timestamp }) {
   const t = clock();
-  const age = (Date.now() - timestamp) / 1000;
-  if (!Number.isFinite(age)) return;
+  // Un unico riferimento temporale evita che il tempo di consegna o
+  // l'arrotondamento di Date.now() spostino la correzione fra due campioni.
+  const epoch = performance.timeOrigin + t * 1000;
+  const wall = Date.now();
+  // Su alcuni telefoni il contatore monotono si ferma a schermo spento.
+  const age = ((Math.abs(epoch - wall) < 100 ? epoch : wall) - timestamp) / 1000;
+  if (!Number.isFinite(age) || age < -0.1) return;
   lag = Math.max(0, age);
   accuracy = coords.accuracy;
   if (detector.gps(t, t - lag, coords.speed, accuracy)) lastFix = t - lag;
@@ -154,7 +192,7 @@ function onGps({ coords, timestamp }) {
 
 // Il calcolo segue i sensori. La grafica aggiorna solo il fotogramma utile.
 function schedule() {
-  if (frame !== undefined || document.hidden || clock() < nextPaint) return;
+  if (frame !== undefined || document.hidden) return;
   frame = requestAnimationFrame(() => {
     frame = undefined;
     if (session) update();
@@ -163,7 +201,6 @@ function schedule() {
 
 function update() {
   const t = clock();
-  nextPaint = t + 1 / 40;
   const data = detector.read(t);
   const stale = t - lastMotion > 1.5;
   showPhase(stale ? 'lost' : data.phase);
@@ -175,12 +212,16 @@ function update() {
         : (t - lastFix).toFixed(1).replace('.', ',') + ' s fa';
     const delay = lag === undefined ? '—' : Math.round(lag * 1000) + ' ms';
     const location = Number.isFinite(accuracy) ? Math.round(accuracy) + ' m' : '—';
+    const speed =
+      data.speed === null ? '—' : (data.speed * 3.6).toFixed(1).replace('.', ',') + ' km/h';
     text(
       'stats',
       'Movimento ' +
         hz +
         (speedEnabled()
-          ? '\nUltima velocità valida ' +
+          ? '\nVelocità stimata ' +
+            speed +
+            '\nUltima velocità valida ' +
             age +
             '\nRitardo GPS ' +
             delay +
@@ -261,10 +302,14 @@ function stop() {
 }
 
 $('info').onclick = () => $('diagnostics').showModal();
+$('dots').onchange = schedule;
 $('go').onclick = start;
 $('stop').onclick = stop;
 $('recal').onclick = calibrate;
-$('flip').onclick = () => detector.flip();
+$('flip').onclick = () => {
+  detector.flip();
+  schedule();
+};
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && session) {
     keepAwake();

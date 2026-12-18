@@ -1,5 +1,10 @@
 // Tempi monotoni in secondi, velocità in m/s, accelerazione in m/s².
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
 const magnitude = (a) => Math.hypot(...a);
 const unit = (a) => a.map((x) => x / magnitude(a));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -19,18 +24,28 @@ class SpeedFilter {
     this.vb = 0;
     this.bb = 0.05;
   }
-  predict({ t, dt, a: acceleration }) {
+  predict({ t, dt, a, direction }) {
     if (t <= this.t) return;
     dt = Math.min(dt, t - this.t);
     this.t = t;
-    this.v = Math.max(0, this.v + (acceleration - this.bias) * dt);
-    this.vv += dt * (dt * this.bb - 2 * this.vb) + 0.16 * dt;
-    this.vb -= dt * this.bb;
+    // Il GPS misura il modulo. Il bias invece resta solidale al telefono.
+    const signedDt = direction * dt;
+    this.v = Math.max(0, this.v + (a - this.bias) * signedDt);
+    // A velocità costante il rumore di un singolo fix pesa meno. Durante
+    // una manovra aumenta l'incertezza della proiezione sull'asse calibrato.
+    const process = 0.018 + 0.022 * Math.min(9, a * a);
+    this.vv += signedDt * (signedDt * this.bb - 2 * this.vb) + process * dt;
+    this.vb -= signedDt * this.bb;
     this.bb += 0.0025 * dt;
   }
-  correct(fix) {
+  correct(fix, consistent) {
     const error = fix.speed - this.v;
-    const variance = this.vv + (fix.accuracy > 20 ? 1 : 0.16);
+    // La precisione della posizione è solo un indizio sulla qualità del GPS.
+    // Due scarti consecutivi nello stesso verso suggeriscono deriva dell'IMU.
+    if (consistent && fix.accuracy <= 20) this.vv = Math.max(this.vv, 0.48);
+    // Attenua anche i piccoli salti isolati quando la previsione è stabile.
+    const isolated = !consistent && this.vv < 0.5 && Math.abs(error) > 1.2;
+    const variance = this.vv + (fix.accuracy > 20 ? 1 : isolated ? 0.64 : 0.16);
     const kv = this.vv / variance,
       kb = this.vb / variance;
     this.v = Math.max(0, this.v + kv * error);
@@ -46,8 +61,8 @@ class SpeedFilter {
 // alla base, correggiamo al tempo del fix e riapplichiamo solo la coda.
 class Timeline {
   samples = [];
-  push(t, dt, a) {
-    const sample = { t, dt, a };
+  push(t, dt, a, direction = 1) {
+    const sample = { t, dt, a, direction };
     this.samples.push(sample);
     while (this.samples[0].t < t - EXPIRE) this.samples.shift();
     this.current?.predict(sample);
@@ -59,19 +74,22 @@ class Timeline {
       if (sample.t <= t) predicted.predict(sample);
       else {
         const start = Math.max(predicted.t, sample.t - sample.dt);
-        if (t > start) predicted.predict({ t, dt: t - start, a: sample.a });
+        if (t > start) predicted.predict({ ...sample, t, dt: t - start });
         break;
       }
     }
     predicted.t = t;
     return predicted;
   }
-  correct(fix, reset = false) {
+  correct(fix, reset = false, prediction) {
     if (reset || !this.base) {
       this.base = new SpeedFilter(fix.speed, fix.t);
+      this.residual = 0;
     } else {
-      this.base = this.at(fix.t);
-      this.base.correct(fix);
+      this.base = prediction ?? this.at(fix.t);
+      const error = fix.speed - this.base.v;
+      this.base.correct(fix, Math.abs(error) > 0.45 && error * this.residual > 0.24);
+      this.residual = fix.accuracy <= 20 ? error : 0;
     }
     this.samples = this.samples.filter((s) => s.t > fix.t);
     this.current = Object.assign(new SpeedFilter(0, 0), this.base);
@@ -109,7 +127,7 @@ class VibrationLevel {
   }
 }
 
-export function createDetector() {
+export function createDetector({ gravitySign = 1 } = {}) {
   const vibration = new VibrationLevel();
   const calibration = [];
   let phase = 'rest',
@@ -119,10 +137,13 @@ export function createDetector() {
   let last,
     gravity,
     forward,
+    right,
     mean,
     sum = [0, 0, 0],
     stable = 0;
   let axis = 1,
+    direction = 1,
+    lateral = 0,
     acceleration = 0,
     fix,
     lastSeen = -Infinity;
@@ -146,6 +167,8 @@ export function createDetector() {
       phase,
       state: stationary ? 'stop' : state,
       a: acceleration,
+      lateral: stationary ? 0 : lateral,
+      direction: stationary || speed === null ? 0 : direction,
       speed,
       tilted: tiltTime > 0.8,
       gps: fresh ? 'ok' : age <= EXPIRE ? 'estimate' : 'missing',
@@ -170,9 +193,10 @@ export function createDetector() {
     const gap = fix ? t - fix.t : Infinity;
     // Un salto GPS isolato non deve trascinare la stima lontano dai sensori.
     // Una seconda misura coerente consente il riaggancio anche dopo deriva.
-    let reacquire = false;
+    let reacquire = false,
+      expected;
     if (timeline.base && gap <= EXPIRE) {
-      const expected = timeline.at(t);
+      expected = timeline.at(t);
       const margin = Math.max(2.5, 4 * Math.sqrt(expected.vv + 0.16));
       if (Math.abs(speed - expected.v) > margin) {
         if (
@@ -190,7 +214,7 @@ export function createDetector() {
     suspect = undefined;
     fix = { t, speed, accuracy };
     if (phase !== 'live') return true;
-    timeline.correct(fix, reacquire || gap > EXPIRE || (stopped && speed > 0.7));
+    timeline.correct(fix, reacquire || gap > EXPIRE || (stopped && speed > 0.7), expected);
 
     if (speed < 0.4 && accuracy <= 20 && previousMotion <= t) {
       if (lowSince === undefined || gap > FRESH) lowSince = t;
@@ -210,10 +234,11 @@ export function createDetector() {
   function classify(dt) {
     // Isteresi e permanenza minima per evitare cambi ad ogni vibrazione.
     const limit = vibration.limit;
+    const along = fix ? direction * acceleration : acceleration;
     const next =
-      acceleration > limit * (state === 'acc' ? 0.5 : 1)
+      along > limit * (state === 'acc' ? 0.5 : 1)
         ? 'acc'
-        : acceleration < -limit * (state === 'dec' ? 0.5 : 1)
+        : along < -limit * (state === 'dec' ? 0.5 : 1)
           ? 'dec'
           : 'const';
     if (candidate !== next) {
@@ -233,7 +258,8 @@ export function createDetector() {
     const elapsed = last === undefined ? 1 / 60 : t - last;
     last = t;
     if (elapsed > 0.5) {
-      stable = dwell = acceleration = stopExit = 0;
+      stable = dwell = acceleration = lateral = stopExit = 0;
+      direction = 1;
       if (phase === 'rest') baseline = [0, 0, 0];
       sum = [0, 0, 0];
       mean = undefined;
@@ -253,7 +279,7 @@ export function createDetector() {
       if (magnitude(mean) < 0.5 && magnitude(ag) > 5 && magnitude(ag) < 15) {
         stable += dt;
         calibration.push({ a, dt });
-        sum = sum.map((v, i) => v + ag[i] * dt);
+        sum = sum.map((v, i) => v + (ag[i] - a[i]) * dt);
         baseline = baseline.map((v, i) => v + a[i] * dt);
         if (stable >= 1 && magnitude(sum) > 5) {
           gravity = unit(sum);
@@ -296,6 +322,7 @@ export function createDetector() {
         sum = sum.map((v, i) => v + mean[i] * dt);
         if (stable >= 0.35 && magnitude(sum) > 0.38 * stable) {
           forward = unit(sum);
+          right = unit(cross(forward, gravity)).map((v) => v * gravitySign);
           // Proietta i campioni a riposo sull'asse reale appena riconosciuto.
           const offset = dot(baseline, forward);
           const power = calibration.reduce(
@@ -321,6 +348,8 @@ export function createDetector() {
     }
 
     const raw = axis * dot(horizontal, forward);
+    const side = axis * dot(horizontal, right);
+    lateral = lerp(lateral, Math.max(-6, Math.min(6, side)), blend(dt, 0.13));
     // Limita i picchi di un solo campione, senza un filtro lungo sulla velocità.
     const bound = Math.max(1.5, 100 * dt);
     const value =
@@ -329,17 +358,25 @@ export function createDetector() {
     const bias = fix && t - fix.t <= EXPIRE ? timeline.current?.bias : 0;
     const unbiased = value - (bias ?? 0);
     vibration.observe(dt, unbiased);
-    acceleration = lerp(acceleration, unbiased, blend(dt, 0.14));
+    acceleration = lerp(acceleration, unbiased, blend(dt, 0.105));
     if (Math.abs(acceleration) > vibration.limit) previousMotion = t;
     if (Math.abs(acceleration) >= vibration.limit / 2) lowSince = undefined;
     if (stopped) {
+      // Si cambia verso solo alla ripartenza da una sosta confermata.
+      // Una frenata, anche forte, non è una retromarcia.
       stopExit = Math.abs(acceleration) > vibration.limit ? stopExit + dt : 0;
-      if (stopExit >= 0.08 || (fix && t - fix.t > FRESH)) {
+      if (stopExit >= 0.1) {
+        direction = Math.sign(acceleration);
+        stopped = false;
+        stopExit = 0;
+      } else if (fix && t - fix.t > FRESH) {
         stopped = false;
         stopExit = 0;
       }
     }
-    timeline.push(t, dt, stopped ? 0 : value);
+    // Conserva anche l'inizio della spinta mentre si conferma la ripartenza.
+    const sign = stopped ? Math.sign(acceleration) : direction;
+    timeline.push(t, dt, stopped && !stopExit ? 0 : value, sign);
     if (!stopped) {
       classify(dt);
     }
@@ -355,9 +392,15 @@ export function createDetector() {
       axis *= -1;
       previous = undefined;
       acceleration *= -1;
+      lateral *= -1;
+      // Ricorda la prima partenza in retro anche se il primo fix tarda.
+      if (!stopped) direction *= -1;
       state = 'const';
       dwell = 0;
-      for (const sample of timeline.samples) sample.a *= -1;
+      for (const sample of timeline.samples) {
+        sample.a *= -1;
+        if (!stopped) sample.direction *= -1;
+      }
       if (fix && last - fix.t <= FRESH) timeline.correct(fix, true);
       else timeline = new Timeline();
     },
