@@ -13,7 +13,7 @@
       content="Accelerazione e frenata a schermo intero. Velocità GPS facoltativa."
     />
     <title>Accelero o no?</title>
-    <link rel="stylesheet" href="style.css?v=2" />
+    <link rel="stylesheet" href="style.css?v=3" />
   </head>
   <body>
     <main>
@@ -63,6 +63,10 @@
               <div id="track"><i id="gn"></i><i id="gp"></i></div>
               <b></b>
             </div>
+            <div id="progress" role="progressbar" aria-label="Avanzamento" hidden>
+              <i id="bar"></i>
+            </div>
+            <dl id="report" hidden></dl>
           </div>
           <div id="msg" role="status"></div>
           <footer>
@@ -70,6 +74,14 @@
               >Mostra velocità GPS<input type="checkbox" id="gps" checked
             /></label>
             <button id="go">Inizia</button>
+            <div id="extras">
+              <button id="calib">Calibrazione</button>
+              <button id="check">Verifica sensori</button>
+            </div>
+            <div id="after" hidden>
+              <button id="again">Ripeti</button>
+              <button id="next">Fatto</button>
+            </div>
             <div id="tools" hidden>
               <button id="recal">
                 <!-- @license lucide-static v1.93.0 - ISC -->
@@ -147,17 +159,13 @@
       /></label>
       <p>
         I pallini salgono in avanti e scendono in retromarcia. In curva si spostano verso il lato
-        della svolta. Senza GPS mostrano solo le spinte e le curve.
+        della svolta.
       </p>
       <p>
-        Il verso si aggiorna dopo una sosta rilevata dal GPS. Se parti in retromarcia o il verso è
-        sbagliato, premi Inverti. Se sposti il telefono, ricalibra a veicolo fermo.
-      </p>
-      <p>
-        La sensibilità si adatta alle vibrazioni del veicolo. Il simbolo ≈ indica che la velocità è
-        stimata.
+        Soste e retromarcia si riconoscono dai sensori. Senza calibrazione guidata, se parti in
+        retromarcia premi Inverti. Il simbolo ≈ indica una velocità stimata.
       </p>
     </dialog>
-    <script type="module" src="app.mjs?v=2"></script>
+    <script type="module" src="app.mjs?v=3"></script>
   </body>
 </html>

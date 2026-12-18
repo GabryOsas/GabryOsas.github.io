@@ -245,23 +245,96 @@ label {
   font-size: 17px;
   letter-spacing: -0.02em;
 }
-#tools {
+#tools,
+#extras,
+#after {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
 #tools button,
+#extras button,
+#after button,
 #go {
   min-height: 56px;
   border-radius: var(--radius);
   background: var(--button);
   font-size: 17px;
 }
-#go {
+#go,
+#after #next {
   background: var(--ink);
   color: var(--paper);
   font-size: 19px;
   font-weight: 590;
+}
+#extras button {
+  min-height: 50px;
+  font-size: 16px;
+  font-weight: 500;
+}
+#progress {
+  width: min(100%, 420px);
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--line);
+}
+#bar {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s linear;
+}
+#report {
+  width: min(100%, 460px);
+  margin: 0;
+  text-align: left;
+}
+#report div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+#report div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+#report dt,
+#report dd {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+#report dt {
+  color: var(--muted);
+}
+#report dd {
+  font-weight: 550;
+  text-align: right;
+}
+#report p {
+  grid-column: 1/-1;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+#report [data-v='warn'] dd {
+  color: #ffd38a;
+}
+#report [data-v='bad'] dd {
+  color: #ff9d94;
+}
+#report [data-v='na'] dd {
+  color: var(--muted);
+  font-weight: 450;
+}
+[data-phase='report'] #readout {
+  gap: 16px;
 }
 #gpsOption,
 .option {
@@ -297,6 +370,8 @@ dialog {
   color: var(--ink);
   border: 1px solid var(--line);
   width: min(90%, 420px);
+  max-height: 88dvh;
+  overflow-y: auto;
   border-radius: 20px;
   padding: 20px;
 }
@@ -380,8 +455,26 @@ h2 {
     gap: 10px;
   }
   #tools button,
+  #after button,
   #go {
     min-height: 48px;
+  }
+  #extras button {
+    min-height: 44px;
+  }
+  [data-phase='report'] #sub {
+    display: none;
+  }
+  #report div {
+    padding: 6px 0;
+  }
+  #report dt,
+  #report dd {
+    font-size: 14px;
+  }
+  #report p {
+    margin-top: 2px;
+    font-size: 12.5px;
   }
 }
 @media (max-width: 355px) {
@@ -453,6 +546,38 @@ h2 {
   #tools button {
     font-size: clamp(14px, 2vw, 17px);
     gap: 5px;
+  }
+  /* Il resoconto occupa tutta la larghezza, su due colonne. */
+  [data-phase='report'] #readout {
+    grid-column: 1/-1;
+    gap: 8px;
+  }
+  [data-phase='report'] footer {
+    grid-column: 1/-1;
+    grid-row: 3;
+  }
+  [data-phase='report'] #sub {
+    display: none;
+  }
+  [data-phase='report'] h1.small {
+    font-size: 3.8vw;
+  }
+  #report {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+  }
+  #report div {
+    padding: 5px 0;
+  }
+  #report dt,
+  #report dd {
+    font-size: 14px;
+  }
+  #report p {
+    font-size: 12.5px;
+    margin-top: 2px;
   }
 }
 @media (max-width: 365px) {

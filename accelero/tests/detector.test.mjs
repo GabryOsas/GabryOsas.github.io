@@ -6,10 +6,12 @@ function drive(rate = 60) {
   const d = createDetector();
   let tick = 0;
   const now = () => tick / rate;
+  // z può essere una funzione del tempo: vibrazioni verticali della strada.
   function motion(seconds, x = 0, z = 0) {
     for (let i = 0; i < Math.round(seconds * rate); i++) {
       tick++;
-      d.feed(now(), [x, 0, z], [x, 0, 9.81 + z]);
+      const v = typeof z === 'function' ? z(now()) : z;
+      d.feed(now(), [x, 0, v], [x, 0, 9.81 + v]);
     }
     return d.read(now());
   }
@@ -60,22 +62,32 @@ test('Fix nulli non prolungano la stima e la ricezione riparte', () => {
   gps(7);
   assert.equal(motion(0.1).speed, 7);
 });
-test('Serve conferma della sosta, poi ripartenza anche con GPS lento', () => {
+const road = (t) => 0.5 * Math.sin(2 * Math.PI * 11 * t);
+test('Su strada che vibra serve la conferma del GPS, poi ripartenza', () => {
   const { motion, gps } = drive();
-  motion(2);
+  motion(2, 0, road);
   gps(0);
-  assert.equal(motion(1).state, 'const');
+  assert.equal(motion(1, 0, road).state, 'const');
   gps(0);
-  assert.equal(motion(0.1).state, 'stop');
+  assert.equal(motion(0.1, 0, road).state, 'stop');
   assert.equal(motion(1, 2).state, 'acc');
 });
-test('Un GPS scaduto non mantiene la sosta', () => {
+test('A sensori quieti la sosta arriva col primo fix a zero', () => {
   const { motion, gps } = drive();
-  motion(2);
+  motion(2, 0, road);
+  gps(0);
+  const s = motion(1);
+  assert.equal(s.state, 'stop');
+  assert.equal(s.stopBy, 'sensors');
+});
+test('La sosta resta se il GPS smette di aggiornarsi, finché i sensori sono quieti', () => {
+  const { motion, gps } = drive();
+  motion(2, 0, road);
   gps(0);
   motion(1);
-  gps(0);
-  assert.equal(motion(4).state, 'const');
+  assert.equal(motion(10).state, 'stop');
+  // Vibrazioni prolungate senza spinte e senza GPS: si riparte piano.
+  assert.equal(motion(4, 0, road).state, 'const');
 });
 test('Scarta fix in ritardo, duplicati o fuori ordine', () => {
   const { motion, gps } = drive();
@@ -91,12 +103,15 @@ test('I dossi verticali non generano una frenata', () => {
   const { motion } = drive();
   assert.equal(motion(2, 0, -3).state, 'const');
 });
-test('Inversione della direzione', () => {
+test('Inverti dopo una partenza in retromarcia: spinte e frenate nel verso giusto', () => {
   const { d, motion } = drive();
   d.flip();
-  assert.equal(motion(1, 2).state, 'dec');
+  // La stessa spinta della partenza ora è retromarcia che accelera.
+  const s = motion(1, 2);
+  assert.equal(s.state, 'acc');
+  assert.equal(s.direction, -1);
   motion(1);
-  assert.equal(motion(1, -1.3).state, 'acc');
+  assert.equal(motion(1, -1.3).state, 'dec');
 });
 test('Scarta dati incompleti e gestisce un intervallo senza sensori', () => {
   const { d, now, gps } = drive();

@@ -7,8 +7,10 @@ const response = (a, threshold) =>
 export function flowRate({ speed, direction, a, state }) {
   if (state === 'stop') return 0;
   const thrust = response(a, 0.23);
-  // Senza una velocità valida rappresentiamo solo la spinta misurata.
-  if (!direction || speed === null) return thrust * 0.38;
+  // Senza verso rappresentiamo solo la spinta misurata.
+  if (!direction) return thrust * 0.38;
+  // In marcia senza velocità GPS: passo moderato nel verso riconosciuto.
+  if (speed === null) return direction * (0.2 + 0.13 * direction * thrust);
   const moving = clamp((speed - 0.12) / 0.65);
   const cruise = 0.22 + 0.23 * Math.tanh(speed / 16);
   // Una frenata rallenta lo scorrimento senza invertirlo.

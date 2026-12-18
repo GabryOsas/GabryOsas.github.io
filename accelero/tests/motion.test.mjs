@@ -73,7 +73,10 @@ test('Inversione manuale dopo una prima partenza in retromarcia', () => {
   const reverse = run(0.5, 2);
   assert.equal(reverse.direction, -1);
   assert.ok(Math.abs(reverse.speed - 4) < 0.01);
-  assert.equal(run(9).direction, 0);
+  // Senza nuove informazioni il verso scelto resta.
+  const later = run(9);
+  assert.equal(later.direction, -1);
+  assert.equal(later.speed, null);
 });
 
 test('La correzione manuale resta valida se il primo fix arriva dopo Inverti', () => {
@@ -97,11 +100,11 @@ test('Un piccolo salto isolato pesa meno di una variazione confermata', () => {
   assert.ok(gps(16.5).speed > 16.1);
 });
 
-test('Senza GPS restano le accelerazioni sui due assi, nessuna marcia presunta', () => {
+test('Senza GPS: accelerazioni sui due assi e verso dalla partenza, nessuna velocità', () => {
   const { run } = drive();
   const motion = run(1, -1, 2);
   assert.equal(motion.speed, null);
-  assert.equal(motion.direction, 0);
+  assert.equal(motion.direction, 1);
   assert.ok(motion.a < -0.9 && motion.lateral > 1.9);
 });
 
