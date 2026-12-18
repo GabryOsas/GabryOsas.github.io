@@ -22,7 +22,7 @@
   color-scheme: dark;
   background: var(--paper);
   color: var(--ink);
-  transition: background-color 0.52s ease-in-out;
+  transition: background-color 0.22s ease-out;
 }
 [data-tone='acc'] {
   --paper: #127649;
@@ -210,7 +210,6 @@ small {
   height: 100%;
   background: currentColor;
   transform: scaleX(0);
-  transition: transform 90ms linear;
 }
 #gn {
   right: 50%;
@@ -322,34 +321,44 @@ h2 {
   min-height: 1.45em;
 }
 #cues {
+  --span: 64vh;
+  --span: 64dvh;
+  --travel: min(4.3vw, 36px);
+  --edge: min(5.5vw, 48px);
   position: fixed;
   pointer-events: none;
-  inset: 23% max(14px, 3.6vw, env(safe-area-inset-right)) 28%
-    max(14px, 3.6vw, env(safe-area-inset-left));
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transition:
-    transform 65ms linear,
-    opacity 180ms ease-out;
+  inset: 15% var(--edge) 21%;
 }
 #cues > div {
+  position: absolute;
+  inset: 0 0 auto;
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
+  will-change: transform, opacity;
 }
 #cues > div::before,
 #cues > div::after {
   content: '';
-  width: clamp(6px, 1.9vw, 9px);
+  width: clamp(8px, 2.4vw, 11px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: currentColor;
+  transition:
+    opacity 100ms linear,
+    transform 100ms ease-out;
 }
-#cues > div:is(:first-child, :last-child) {
-  opacity: 0.72;
+#cues[data-turn='left'] > div::after,
+#cues[data-turn='right'] > div::before {
+  opacity: 0.54;
+  transform: scale(0.82);
 }
-[data-phase='live'] #gauge {
-  width: 92%;
+#cues[data-turn='left'] > div::before,
+#cues[data-turn='right'] > div::after {
+  transform: scale(1.16);
+}
+#cues:not([hidden]) + .wrap #gauge {
+  width: 83%;
 }
 @media (max-width: 760px) {
   h1.state {
@@ -429,8 +438,14 @@ h2 {
     gap: 10px;
   }
   #cues {
-    inset-inline: calc(3vw + var(--cutout));
-    inset-block: 26%;
+    --span: 58vh;
+    --span: 58dvh;
+    --travel: 2.8vw;
+    inset-inline: calc(3.6vw + var(--cutout));
+    inset-block: 19% 23%;
+  }
+  #cues:not([hidden]) + .wrap #gauge {
+    width: 100%;
   }
   label {
     font-size: 14px;

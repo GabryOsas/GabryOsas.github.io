@@ -28,6 +28,11 @@ class SpeedFilter {
     if (t <= this.t) return;
     dt = Math.min(dt, t - this.t);
     this.t = t;
+    if (!direction) {
+      // Scarta le spinte isolate che non hanno confermato una ripartenza.
+      this.v = 0;
+      return;
+    }
     // Il GPS misura il modulo. Il bias invece resta solidale al telefono.
     const signedDt = direction * dt;
     this.v = Math.max(0, this.v + (a - this.bias) * signedDt);
@@ -129,6 +134,7 @@ class VibrationLevel {
 
 export function createDetector({ gravitySign = 1 } = {}) {
   const vibration = new VibrationLevel();
+  const sideVibration = new VibrationLevel();
   const calibration = [];
   let phase = 'rest',
     state = 'const',
@@ -144,6 +150,9 @@ export function createDetector({ gravitySign = 1 } = {}) {
   let axis = 1,
     direction = 1,
     lateral = 0,
+    turn = 0,
+    turnCandidate = 0,
+    turnTime = 0,
     acceleration = 0,
     fix,
     lastSeen = -Infinity;
@@ -168,6 +177,8 @@ export function createDetector({ gravitySign = 1 } = {}) {
       state: stationary ? 'stop' : state,
       a: acceleration,
       lateral: stationary ? 0 : lateral,
+      sideThreshold: sideVibration.limit * 0.65,
+      turn: stationary ? 0 : turn,
       direction: stationary || speed === null ? 0 : direction,
       speed,
       tilted: tiltTime > 0.8,
@@ -231,7 +242,7 @@ export function createDetector({ gravitySign = 1 } = {}) {
     return true;
   }
 
-  function classify(dt) {
+  function classify(dt, instant) {
     // Isteresi e permanenza minima per evitare cambi ad ogni vibrazione.
     const limit = vibration.limit;
     const along = fix ? direction * acceleration : acceleration;
@@ -248,9 +259,33 @@ export function createDetector({ gravitySign = 1 } = {}) {
     dwell += dt;
     // Una frenata netta può arrivare subito dopo una spinta. Le oscillazioni
     // al limite, invece, devono persistere per modificare l'indicazione.
-    const strong = Math.abs(acceleration) >= Math.max(0.95, 1.5 * limit);
-    const required = next === 'const' ? 0.32 : strong ? 0.065 : 0.17;
-    if (dwell >= required) state = next;
+    // Anche il campione attuale deve confermare la spinta. La sola coda
+    // del filtro dopo una buca non deve far cambiare stato.
+    const agreement = instant * acceleration;
+    const strong = agreement > 0.3 && Math.abs(acceleration) >= Math.max(0.95, 1.5 * limit);
+    const required = next === 'const' ? 0.16 : strong ? 0.06 : 0.13;
+    if (dwell >= required && (next === 'const' || agreement > 0.02)) state = next;
+  }
+
+  function steer(dt, side) {
+    sideVibration.observe(dt, side);
+    const tau = 0.055 + 0.065 * Math.min(1, sideVibration.level);
+    lateral = lerp(lateral, Math.max(-6, Math.min(6, side)), blend(dt, tau));
+    const limit = sideVibration.limit * 1.25;
+    const next = Math.abs(lateral) > limit ? Math.sign(lateral) : 0;
+    if (turnCandidate !== next) {
+      turnCandidate = next;
+      turnTime = 0;
+    }
+    if (next === turn || (!next && Math.abs(lateral) > limit * 0.55)) {
+      turnTime = 0;
+    } else {
+      turnTime += dt;
+      if (turnTime >= (next ? 0.105 : 0.16) && (!next || side * next > 0.15)) {
+        turn = next;
+        turnTime = 0;
+      }
+    }
   }
 
   function feed(t, a, ag) {
@@ -259,6 +294,8 @@ export function createDetector({ gravitySign = 1 } = {}) {
     last = t;
     if (elapsed > 0.5) {
       stable = dwell = acceleration = lateral = stopExit = 0;
+      turn = turnTime = 0;
+      sideVibration.elapsed = sideVibration.sum = sideVibration.squares = 0;
       direction = 1;
       if (phase === 'rest') baseline = [0, 0, 0];
       sum = [0, 0, 0];
@@ -348,8 +385,7 @@ export function createDetector({ gravitySign = 1 } = {}) {
     }
 
     const raw = axis * dot(horizontal, forward);
-    const side = axis * dot(horizontal, right);
-    lateral = lerp(lateral, Math.max(-6, Math.min(6, side)), blend(dt, 0.13));
+    steer(dt, axis * dot(horizontal, right));
     // Limita i picchi di un solo campione, senza un filtro lungo sulla velocità.
     const bound = Math.max(1.5, 100 * dt);
     const value =
@@ -358,14 +394,17 @@ export function createDetector({ gravitySign = 1 } = {}) {
     const bias = fix && t - fix.t <= EXPIRE ? timeline.current?.bias : 0;
     const unbiased = value - (bias ?? 0);
     vibration.observe(dt, unbiased);
-    acceleration = lerp(acceleration, unbiased, blend(dt, 0.105));
+    // Su fondo regolare privilegia la reattività. Aumenta lo smorzamento
+    // con le vibrazioni senza filtrare una seconda volta i campioni dei km/h.
+    const tau = 0.045 + 0.06 * Math.min(1, vibration.level);
+    acceleration = lerp(acceleration, unbiased, blend(dt, tau));
     if (Math.abs(acceleration) > vibration.limit) previousMotion = t;
     if (Math.abs(acceleration) >= vibration.limit / 2) lowSince = undefined;
     if (stopped) {
       // Si cambia verso solo alla ripartenza da una sosta confermata.
       // Una frenata, anche forte, non è una retromarcia.
       stopExit = Math.abs(acceleration) > vibration.limit ? stopExit + dt : 0;
-      if (stopExit >= 0.1) {
+      if (stopExit >= 0.1 && raw * acceleration > 0.04) {
         direction = Math.sign(acceleration);
         stopped = false;
         stopExit = 0;
@@ -375,10 +414,10 @@ export function createDetector({ gravitySign = 1 } = {}) {
       }
     }
     // Conserva anche l'inizio della spinta mentre si conferma la ripartenza.
-    const sign = stopped ? Math.sign(acceleration) : direction;
-    timeline.push(t, dt, stopped && !stopExit ? 0 : value, sign);
+    const sign = stopped ? (stopExit ? Math.sign(acceleration) : 0) : direction;
+    timeline.push(t, dt, value, sign);
     if (!stopped) {
-      classify(dt);
+      classify(dt, raw - (bias ?? 0));
     }
     return read(t);
   }
@@ -393,6 +432,8 @@ export function createDetector({ gravitySign = 1 } = {}) {
       previous = undefined;
       acceleration *= -1;
       lateral *= -1;
+      turn *= -1;
+      turnTime = 0;
       // Ricorda la prima partenza in retro anche se il primo fix tarda.
       if (!stopped) direction *= -1;
       state = 'const';

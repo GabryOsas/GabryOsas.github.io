@@ -13,7 +13,7 @@
       content="Accelerazione e frenata a schermo intero. Velocità GPS facoltativa."
     />
     <title>Accelero o no?</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=2" />
   </head>
   <body>
     <main>
@@ -146,18 +146,18 @@
         >Pallini di movimento<input type="checkbox" id="dots" checked
       /></label>
       <p>
-        I pallini seguono le curve. Con il GPS salgono in marcia avanti e scendono in retromarcia.
-        Il verso è stimato alla ripartenza dopo una sosta rilevata.
+        I pallini salgono in avanti e scendono in retromarcia. In curva si spostano verso il lato
+        della svolta. Senza GPS mostrano solo le spinte e le curve.
       </p>
       <p>
-        Se parti in retromarcia o il verso è sbagliato, premi Inverti. Se sposti il telefono,
-        ricalibra a veicolo fermo.
+        Il verso si aggiorna dopo una sosta rilevata dal GPS. Se parti in retromarcia o il verso è
+        sbagliato, premi Inverti. Se sposti il telefono, ricalibra a veicolo fermo.
       </p>
       <p>
         La sensibilità si adatta alle vibrazioni del veicolo. Il simbolo ≈ indica che la velocità è
         stimata.
       </p>
     </dialog>
-    <script type="module" src="app.mjs"></script>
+    <script type="module" src="app.mjs?v=2"></script>
   </body>
 </html>

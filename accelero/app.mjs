@@ -1,4 +1,5 @@
-import { createDetector } from './detector.mjs';
+import { createDetector } from './detector.mjs?v=2';
+import { CueMotion } from './cues.mjs';
 
 const $ = (id) => document.getElementById(id);
 const clock = () => performance.now() / 1000;
@@ -25,6 +26,11 @@ const appleMotion =
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const cues = $('cues');
+const rows = Array.from(cues.children);
+let motion = new CueMotion(),
+  cueData,
+  lastFrame,
+  dirty;
 function motionPreference() {
   $('dots').disabled = reduce.matches;
   $('dots').checked = !reduce.matches;
@@ -33,25 +39,15 @@ function motionPreference() {
 motionPreference();
 reduce.addEventListener('change', motionPreference);
 
-function showCues(data) {
-  cues.hidden = !$('dots').checked || data.tilted || reduce.matches;
-  if (cues.hidden) return;
-  // Zona morta per le vibrazioni e saturazione morbida nelle curve strette.
-  const response = (a) => Math.sign(a) * Math.tanh(Math.max(0, Math.abs(a) - 0.19) / 1.6);
-  const x = response(data.lateral);
-  const thrust = response(data.a);
-  const travel = data.direction * Math.min(1, (data.speed ?? 0) / 1.2);
-  // In frenata i punti tornano verso il centro senza indicare il verso opposto.
-  const y = data.direction
-    ? travel * (2.6 + 2.3 * thrust * data.direction)
-    : data.state === 'stop'
-      ? 0
-      : thrust * 3;
-  cues.style.transform = `translate3d(${(2.1 * x).toFixed(2)}vw,${(-y).toFixed(2)}vh,0)`;
-  cues.style.opacity = (
-    0.32 +
-    0.42 * Math.max(Math.abs(x), Math.abs(thrust), Math.abs(travel) * 0.45)
-  ).toFixed(2);
+function drawCues(time) {
+  motion.advance(lastFrame === undefined ? 0 : (time - lastFrame) / 1000, cueData);
+  lastFrame = time;
+  for (let i = 0; i < rows.length; i++) {
+    const { x, y, opacity } = motion.row(i, rows.length);
+    rows[i].style.transform =
+      `translate3d(calc(var(--travel) * ${x.toFixed(4)}), calc(var(--span) * ${y.toFixed(5)}), 0)`;
+    rows[i].style.opacity = opacity.toFixed(3);
+  }
 }
 let lastTone = -Infinity,
   toneTimer;
@@ -59,7 +55,7 @@ function screen(state) {
   if (root.dataset.s === state) return;
   root.dataset.s = state;
   clearTimeout(toneTimer);
-  // Lo stato testuale è immediato. Un'inversione breve non ricolora l'intero display.
+  // Inizia subito la transizione, limitando solo cambi molto ravvicinati.
 
   const apply = () => {
     if (root.dataset.s !== state) return;
@@ -70,19 +66,27 @@ function screen(state) {
     root.dataset.tone = 'idle';
     lastTone = -Infinity;
   } else if (root.dataset.tone !== state) {
-    toneTimer = setTimeout(apply, Math.max(240, (1.05 - clock() + lastTone) * 1000));
+    const wait = 0.26 - (clock() - lastTone);
+    if (wait > 0) toneTimer = setTimeout(apply, wait * 1000);
+    else apply();
   }
 }
 function reading(data) {
   screen(data.state);
-  showCues(data);
-  text('phase', data.direction < 0 ? 'Retromarcia' : 'In ascolto');
+  cues.hidden = !$('dots').checked || data.tilted || reduce.matches;
+  cueData = data;
+  const turn = data.tilted ? 0 : data.turn;
+  const side = turn > 0 ? 'right' : turn < 0 ? 'left' : '';
+  if (cues.dataset.turn !== side) cues.dataset.turn = side;
+  const moving = data.speed > 0.3 && !data.tilted;
+  const heading = moving ? (data.direction < 0 ? 'Retromarcia' : 'Avanti') : 'In ascolto';
+  text('phase', turn > 0 ? 'Destra →' : turn < 0 ? '← Sinistra' : heading);
   const title = labels[data.state];
   if ($('label').textContent !== title) {
     text('label', title);
     if (!reduce.matches && $('label').animate)
       $('label').animate([{ transform: 'translateY(3px)' }, { transform: 'translateY(0)' }], {
-        duration: 190,
+        duration: 115,
         easing: 'ease-out',
       });
   }
@@ -128,6 +132,8 @@ function showPhase(key) {
   $('go').hidden = $('gpsOption').hidden = !idle;
   if (!live) {
     cues.hidden = true;
+    motion = new CueMotion();
+    lastFrame = cueData = undefined;
     screen('idle');
   }
 }
@@ -190,13 +196,26 @@ function onGps({ coords, timestamp }) {
   schedule();
 }
 
-// Il calcolo segue i sensori. La grafica aggiorna solo il fotogramma utile.
+// I numeri seguono l'ultimo campione, i pallini ogni fotogramma del display.
 function schedule() {
-  if (frame !== undefined || document.hidden) return;
-  frame = requestAnimationFrame(() => {
-    frame = undefined;
-    if (session) update();
-  });
+  dirty = true;
+  if (frame === undefined && !document.hidden) frame = requestAnimationFrame(paint);
+}
+
+function paint(time) {
+  frame = undefined;
+  if (!session || document.hidden) return;
+  if (dirty) {
+    dirty = false;
+    update();
+  }
+  if (cues.hidden || !cueData || clock() - lastMotion > 0.35) {
+    lastFrame = undefined;
+    return;
+  }
+  drawCues(time);
+  if (cueData.state !== 'stop' || Math.abs(motion.side) > 0.001)
+    frame = requestAnimationFrame(paint);
 }
 
 function update() {
@@ -311,6 +330,11 @@ $('flip').onclick = () => {
   schedule();
 };
 document.addEventListener('visibilitychange', () => {
+  lastFrame = undefined;
+  if (document.hidden) {
+    cancelAnimationFrame(frame);
+    frame = undefined;
+  }
   if (!document.hidden && session) {
     keepAwake();
     schedule();
