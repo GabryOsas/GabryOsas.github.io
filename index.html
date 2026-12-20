@@ -24,8 +24,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="sky.js"></script>
-  <script defer src="script.js"></script>
+  <link rel="stylesheet" href="demos.css?v=6">
+  <script defer src="sky.js?v=3"></script>
+  <script defer src="script.js?v=3"></script>
+  <script defer src="demos.js?v=6"></script>
 </head>
 <body>
   <div class="sky" id="sky" aria-hidden="true"></div>
@@ -52,6 +54,14 @@
       </ul>
     </header>
 
+    <section class="stage" id="stage" aria-labelledby="stage-title" aria-hidden="true">
+      <div class="stage-in">
+        <div class="stage-head"><h2 id="stage-title" tabindex="-1"></h2><button class="stage-close" type="button"></button></div>
+        <div class="stage-slot"></div>
+        <p class="stage-note"></p>
+      </div>
+    </section>
+
     <div class="work">
       <div class="tabs" role="tablist" aria-label="Sezioni">
         <button role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="true" data-i18n="projects">Progetti</button>
@@ -68,12 +78,17 @@
           <li>
             <h3>Wifora</h3>
             <p data-i18n="wifora">Porta l'audio del PC Windows su telefoni e tablet tramite Wi-Fi, senza installare app. È open source.</p>
-            <p class="links"><a href="https://gabryosas.github.io/Wifora/" target="_blank" rel="noopener" data-i18n="site">Sito</a> <a href="https://github.com/GabryOsas/Wifora" target="_blank" rel="noopener" data-i18n="source">Codice</a></p>
+            <p class="links"><a href="https://gabryosas.github.io/Wifora/" target="_blank" rel="noopener" data-i18n="site">Sito</a> <a href="https://github.com/GabryOsas/Wifora" target="_blank" rel="noopener" data-i18n="source">Codice</a> <button class="try" type="button" data-demo="wifora" aria-expanded="false" aria-controls="stage">Prova</button></p>
           </li>
           <li>
             <h3>Accelero o no?</h3>
             <p data-i18n="accelero">Mostra accelerazioni, frenate e velocità GPS sul telefono. I pallini ai bordi seguono le curve e il verso di marcia.</p>
-            <p class="links"><a href="accelero/" target="_blank" rel="noopener" data-i18n="open">Apri</a></p>
+            <p class="links"><a href="accelero/" target="_blank" rel="noopener" data-i18n="open">Apri</a> <button class="try" type="button" data-demo="accelero" aria-expanded="false" aria-controls="stage">Prova</button></p>
+          </li>
+          <li>
+            <h3>Tombola 5AIN</h3>
+            <p data-i18n="tombola">Tombola di Natale per la mia classe, fatta in gruppo: i numeri escono sulla LIM e ognuno gioca con la sua cartella sul telefono. Io ho curato il design. Il codice non è pubblico.</p>
+            <p class="links"><button class="try" type="button" data-demo="tombola" aria-expanded="false" aria-controls="stage">Prova</button></p>
           </li>
           <li>
             <h3><span class="shapeshift" role="img" aria-label="Scryvia"><span id="scryvia-name" aria-hidden="true">Scryvia</span></span></h3>
@@ -82,6 +97,7 @@
           <li>
             <h3>Undercover</h3>
             <p data-i18n="undercover">Gioco di parole per gruppi, con un solo telefono da passarsi: qualcuno ha una parola diversa e va scoperto. Non è disponibile al pubblico.</p>
+            <p class="links"><button class="try" type="button" data-demo="undercover" aria-expanded="false" aria-controls="stage">Prova</button></p>
           </li>
           <li>
             <h3>Quiz Patente</h3>

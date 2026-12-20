@@ -2,6 +2,24 @@
 // shooting stars, and now and then one rarer event at a time.
 // To call one at once add ?cielo= and its name to the address: aurora, supernova, andromeda,
 // pioggia, cometa, costellazione, satellite, starlink.
+// One clock for the whole page: the sky and the project demos (demos.js) draw in the same frames,
+// at most 60 a second. On a 120 or 144 Hz screen that halves the work and the sky looks the same.
+window.pageClock = (() => {
+  const subs = new Set();
+  let raf = 0, last = 0;
+  function loop(ts) {
+    raf = requestAnimationFrame(loop);
+    if (ts - last < 1000 / 66) return;
+    const dt = Math.min(Math.max((ts - last) / 1000, 0), 0.05);   // a hidden tab just pauses
+    last = ts;
+    for (const f of subs) f(dt, ts);
+  }
+  return {
+    add(f) { subs.add(f); if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } },
+    remove(f) { subs.delete(f); if (!subs.size && raf) { cancelAnimationFrame(raf); raf = 0; } },
+  };
+})();
+
 (() => {
   const root = document.getElementById("sky");
   const here = document.currentScript.src;                          // files are found next to this script, from any page
@@ -13,6 +31,15 @@
 
   const [galaxyCanvas, auroraCanvas, liveCanvas] = [0, 0, 0].map(() => root.appendChild(document.createElement("canvas")));
   const live = liveCanvas.getContext("2d");
+  // Most of the time nothing moves on this layer: then it is neither cleared nor shown,
+  // so the browser has one full-screen layer less to put together every frame.
+  let inked = false;
+  for (const k of ["fill", "stroke", "fillRect", "strokeRect", "drawImage", "putImageData", "fillText"]) {
+    const f = live[k];
+    live[k] = function (...a) { inked = true; return f.apply(this, a); };
+  }
+  liveCanvas.style.visibility = "hidden";
+  auroraCanvas.style.display = "none";
   let W = 0, H = 0, D = 0, dpr = 1;
   let now = 0, event = null, lastEvent = "";
 
@@ -49,7 +76,7 @@
 
   const milkyWay = (() => {
     const LAT = 32 * Math.PI / 180, MW = 2048, MH = 364;           // the map covers 32 degrees each side
-    const gl = galaxyCanvas.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: true });
+    const gl = galaxyCanvas.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: false });
     const none = { layout() {}, draw() {}, band: () => 0, drift: () => [0, 0] };
     if (!gl) return none;
 
@@ -221,8 +248,8 @@
       galaxyCanvas.style.visibility = "";
       shown = Math.min(1, shown + dt / 2.5);
       light += ((event && lastEvent === "aurora" ? 0.3 : 1) - light) * Math.min(1, dt / 3);    // an aurora outshines it
-      if ((wait -= dt) > 0) return;                                // slow sky: 40 frames a second are plenty
-      wait = 1 / 40;
+      if ((wait -= dt) > 0) return;                                // slow sky: 30 frames a second are plenty
+      wait = 1 / 30;
       const sway = turned(), on = smooth(shown);
       gl.viewport(0, 0, galaxyCanvas.width, galaxyCanvas.height);
       for (const [p, l] of [[glow, ug], [stars, us]]) {
@@ -798,7 +825,7 @@
     vec3 ray = vec3(sin(az) * cos(el), sin(el), cos(az) * cos(el));
     vec3 sum = vec3(0.);
     float jitter = hash(gl_FragCoord.xy * .731 + fract(t));
-    const float N = 64.;
+    const float N = 44.;
     for (float i = 0.; i < N; i++) {
       float k = (i + jitter) / N;
       vec2 at = ray.xz / ray.y * (1. + k * 1.5);
@@ -874,17 +901,17 @@
     const [low, high] = PALETTES[palette];
     const life = R(55, 80), seed = goodSeed(), speed = R(0.8, 1.4);
     let t = 0, wait = 0;
-    auroraCanvas.style.opacity = 1;
+    auroraCanvas.style.display = "";
     return dt => {
       t += dt;
       if ((wait -= dt) <= 0) {             // soft and slow: 30 frames a second, half the resolution
         wait = 1 / 30;
-        const k = Math.min(1, 900 / Math.max(W, H)), w = Math.ceil(W * k), h = Math.ceil(H * k);
+        const k = Math.min(1, 640 / Math.max(W, H)), w = Math.ceil(W * k), h = Math.ceil(H * k);
         if (auroraCanvas.width !== w || auroraCanvas.height !== h) { auroraCanvas.width = w; auroraCanvas.height = h; }
         paint(w, h, t * speed, seed, smooth(t / 9) * smooth((life - t) / 12) * (0.9 + 0.1 * Math.sin(t * 0.5)), low, high);
       }
       if (t < life) return true;
-      auroraCanvas.style.opacity = 0;
+      auroraCanvas.style.display = "none";
       return false;
     };
   }
@@ -912,7 +939,7 @@
 
   function step(dt) {
     now += dt;
-    live.clearRect(0, 0, W, H);
+    if (inked) { live.clearRect(0, 0, W, H); inked = false; }
     milkyWay.draw(dt);
     drawRemnants(dt);
 
@@ -927,6 +954,8 @@
       nextMeteor = now + 2.5 - Math.log(1 - Math.random()) * 6;     // irregular, like real ones
     }
     meteors = meteors.filter(m => drawMeteor(m, dt));
+    const show = inked ? "" : "hidden";
+    if (liveCanvas.style.visibility !== show) liveCanvas.style.visibility = show;
   }
 
   layout();
@@ -939,13 +968,5 @@
   const asked = new URLSearchParams(location.search).get("cielo");
   if (Object.hasOwn(EVENTS, asked || "")) { nextEvent = 0.5; bag = [asked]; }
 
-  // At most 60 frames a second: on 120 Hz screens that is half the work, and a slow sky looks the same.
-  let last = performance.now();
-  requestAnimationFrame(function loop(ts) {
-    requestAnimationFrame(loop);
-    if (ts - last < 1000 / 66) return;
-    const dt = clamp((ts - last) / 1000, 0, 0.05);   // a hidden tab just pauses the sky
-    last = ts;
-    step(dt);
-  });
+  window.pageClock.add(step);
 })();

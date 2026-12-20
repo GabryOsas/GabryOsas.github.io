@@ -21,6 +21,7 @@
       undercover: "Gioco di parole per gruppi, con un solo telefono da passarsi: qualcuno ha una parola diversa e va scoperto. Non è disponibile al pubblico.",
       quiz: "App per prepararmi all'esame di teoria della patente, con un percorso di studio guidato. È per uso personale.",
       capolavoro: "Progetto scolastico in Java: un'app ispirata a Duolingo per studiare educazione civica.",
+      tombola: "Tombola di Natale per la mia classe, fatta in gruppo: i numeri escono sulla LIM e ognuno gioca con la sua cartella sul telefono. Io ho curato il design. Il codice non è pubblico.",
       vSchool: "Informatica e Telecomunicazioni, dal 2022. Maturità nel 2027.",
       hPcto: "Fenles, Spagna",
       vPcto: "Due settimane di PCTO in un'azienda che sviluppa software per eventi e ristoranti.",
@@ -53,6 +54,7 @@
       undercover: "A word game for groups, played by passing a single phone around: someone has a different word and has to be found out. It isn't publicly available.",
       quiz: "An app I use to prepare for the Italian driving theory test, with a guided study path. It's for personal use.",
       capolavoro: "A school project in Java: a Duolingo-inspired app for studying civic education.",
+      tombola: "A Christmas tombola (Italian bingo) for my class, made as a team: numbers are drawn on the classroom whiteboard and everyone plays their own card on their phone. I did the design. The code isn't public.",
       vSchool: "Computer Science and Telecommunications, since 2022. Graduating in 2027.",
       hPcto: "Fenles, Spain",
       vPcto: "A two-week internship at a company that builds software for events and restaurants.",
@@ -93,6 +95,7 @@
     $("#year").textContent = new Date().getFullYear();
     age.title = t.ageHint;
     setAge(unit, false);
+    document.dispatchEvent(new Event("langchange"));
   }
 
   $("#lang").addEventListener("click", () => {
