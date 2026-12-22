@@ -5,20 +5,19 @@
   const S = {
     it: {
       try: "Prova", close: "Chiudi",
-      wNote: "Avvia la trasmissione sul PC, inquadra il QR con il telefono e premi play: il telefono suona l'audio del PC, arrivato via Wi-Fi dentro il browser, senza installare niente.",
-      wSongK: "Sul PC", wSong: "Brano in riproduzione", wSongSub: "Altoparlanti del PC",
-      wIdle: "Il PC sta suonando. Avvia la trasmissione e ogni telefono sulla stessa rete Wi-Fi potrà ascoltarlo.",
-      wStart: "Avvia trasmissione", wStop: "Ferma", wLive: "In onda",
-      wRoom: "Codice stanza", wLevel: "Livello audio", wNone: "Nessun telefono collegato", wPhone: "Telefono",
-      wWait: "In attesa del PC", wScanHint: "Inquadra il QR sullo schermo del PC", wScan: "Inquadra",
-      wConnecting: "Connessione…", wConnected: "Connesso", wTap: "Premi play per ascoltare", wPlaying: "Stai ascoltando il PC",
-      wPlay: "Ascolta", wPause: "Pausa", wVol: "Volume",
-      aNote: "Premi Inizia sul telefono, poi guida trascinando il cerchio accanto: in su accelera, in giù frena, ai lati sterza. Vanno bene anche le frecce della tastiera. Il colore dice cosa fa l'auto: verde accelera, rosso frena, blu va a velocità costante, grigio è ferma. I pallini ai lati scorrono con la marcia e si piegano in curva.",
-      aTitle: "Accelero o no?", aSub: "Da passeggero, fissa il telefono al supporto. Premi Inizia a veicolo fermo e attendi 1 secondo.",
-      aStart: "Inizia", aCalib: "Resta fermo", aCalibSub: "Misuro come è inclinato il telefono.", aEnd: "Termina", aRecal: "Ricalibra",
-      aBrake: "Freno", aGas: "Gas", aPad: "Comandi: in su accelera, in giù frena, ai lati sterza",
+      wNote: "Premi Avvia sul PC, poi Inquadra sul telefono: l'audio del PC arriva via Wi-Fi nel browser, senza installare niente. Quando il Wi-Fi perde dei pacchetti, Wifora li ricostruisce prima che si sentano.",
+      wOff: "Pronto", wOffDetail: "I telefoni collegati sentiranno quello che suona sul PC.", wOn: "In onda", wNone: "Nessun telefono collegato", wOne: "Su 1 telefono",
+      wStart: "Avvia", wStop: "Ferma", wModeAuto: "Automatica", wModeVideo: "Film e giochi", wModeWeak: "Wi-Fi debole",
+      wHintAuto: "Il ritardo resta basso e cresce solo se il Wi-Fi perde pezzi.", wHintVideo: "Ritardo minimo, per andare a tempo con le immagini.", wHintWeak: "Mezzo secondo di ritardo, quasi nessuna interruzione.",
+      wScanK: "Inquadra con il telefono", wSame: "PC e telefono sulla stessa rete", wGood: "iPhone: si sente bene",
+      wWait: "Il PC non sta trasmettendo", wWaitDetail: "L'audio parte quando premi Avvia sul PC.", wScan: "Inquadra",
+      wPlaying: "Stai ascoltando il PC", wPaused: "In pausa", wPause: "Pausa", wResume: "Riprendi", wSaved: n => n === 1 ? "1 pacchetto perso e recuperato" : `${n} pacchetti persi e recuperati`,
+      aNote: "Premi Inizia sul telefono, poi tieni premuto: l'auto accelera. Se lasci, frena fino a fermarsi. Il telefono non sa cosa fa l'auto: riceve accelerazione e rotazione, come nel supporto, e il motore dell'app ricava velocità, curve e retromarcia.",
+      aTitle: "Accelero o no?", aSub: "Metti il telefono nel supporto con lo schermo verso di te. Premi Inizia a veicolo fermo.",
+      aStart: "Inizia", aCalib: "Tieni fermo il telefono", aCalibSub: "Ci vuole un secondo.", aEnd: "Termina",
+      aHold: "Tieni premuto e vai", aBack: "Retro", aFront: "Avanti",
       aStop: "Fermo", aAcc: "Accelerando", aDec: "Frenando", aConst: "Costante",
-      aListen: "In ascolto", aFwd: "Avanti", aL: "← Sinistra", aR: "Destra →",
+      aListen: "In ascolto", aFwd: "Avanti", aRev: "Retromarcia", aL: "← Sinistra", aR: "Destra →",
       tNote: "Sopra c'è la LIM, sotto la cartella sul telefono. Estrai i numeri, segnali sulla cartella se li hai e chiama la vincita: l'ambo sono 2 numeri usciti sulla stessa riga, il terno 3, e così via fino alla tombola.",
       tLim: "LIM", tPhone: "Telefono", tDraw: "Estrai", tFor: "Si gioca per", tPrima: "Prima",
       tCard: "Cartella 481207", tMarked: n => n === 1 ? "1 segnato" : `${n} segnati`,
@@ -36,20 +35,19 @@
     },
     en: {
       try: "Try it", close: "Close",
-      wNote: "Start broadcasting on the PC, scan the QR code with the phone and press play: the phone plays the PC's audio, sent over Wi-Fi straight into the browser, with nothing to install.",
-      wSongK: "On the PC", wSong: "Track playing", wSongSub: "PC speakers",
-      wIdle: "The PC is playing music. Start broadcasting and any phone on the same Wi-Fi can listen to it.",
-      wStart: "Start broadcast", wStop: "Stop", wLive: "Live",
-      wRoom: "Room code", wLevel: "Audio level", wNone: "No phone connected", wPhone: "Phone",
-      wWait: "Waiting for the PC", wScanHint: "Scan the QR code on the PC screen", wScan: "Scan",
-      wConnecting: "Connecting…", wConnected: "Connected", wTap: "Press play to listen", wPlaying: "Listening to the PC",
-      wPlay: "Listen", wPause: "Pause", wVol: "Volume",
-      aNote: "Press Start on the phone, then drive by dragging the circle next to it: up accelerates, down brakes, sideways steers. The arrow keys work too. The colour tells you what the car is doing: green is accelerating, red is braking, blue is a steady speed, grey is stopped. The dots on the sides flow with the motion and lean into turns.",
-      aTitle: "Accelero o no?", aSub: "As a passenger, mount the phone in its holder. Press Start while the vehicle is still and wait 1 second.",
-      aStart: "Start", aCalib: "Stay still", aCalibSub: "Measuring how the phone is tilted.", aEnd: "End", aRecal: "Recalibrate",
-      aBrake: "Brake", aGas: "Gas", aPad: "Controls: up accelerates, down brakes, sideways steers",
+      wNote: "Press Start on the PC, then Scan on the phone: the PC's audio travels over Wi-Fi into the browser, with nothing to install. When the Wi-Fi drops packets, Wifora rebuilds them before you can hear it.",
+      wOff: "Ready", wOffDetail: "Connected phones will hear whatever plays on this PC.", wOn: "On air", wNone: "No phone connected", wOne: "On 1 phone",
+      wStart: "Start", wStop: "Stop", wModeAuto: "Automatic", wModeVideo: "Films and games", wModeWeak: "Weak Wi-Fi",
+      wHintAuto: "The delay stays low and grows only if the Wi-Fi loses pieces.", wHintVideo: "Shortest delay, to stay in time with the picture.", wHintWeak: "Half a second of delay, almost no gaps.",
+      wScanK: "Scan with your phone", wSame: "PC and phone on the same network", wGood: "iPhone: sounds good",
+      wWait: "The PC is not on air", wWaitDetail: "The sound begins when you press Start on the PC.", wScan: "Scan",
+      wPlaying: "You are hearing the PC", wPaused: "Paused", wPause: "Pause", wResume: "Resume", wSaved: n => n === 1 ? "1 lost packet recovered" : `${n} lost packets recovered`,
+      aNote: "Press Start on the phone, then hold: the car accelerates. Let go and it brakes to a stop. The phone is not told what the car does: it gets acceleration and rotation, as it would in its mount, and the app's engine works out speed, turns and reverse.",
+      aTitle: "Accelero o no?", aSub: "Put the phone in its mount with the screen facing you. Press Start while the vehicle is still.",
+      aStart: "Start", aCalib: "Keep the phone still", aCalibSub: "It takes one second.", aEnd: "End",
+      aHold: "Hold to drive", aBack: "Reverse", aFront: "Forward",
       aStop: "Stopped", aAcc: "Accelerating", aDec: "Braking", aConst: "Steady",
-      aListen: "Listening", aFwd: "Forward", aL: "← Left", aR: "Right →",
+      aListen: "Listening", aFwd: "Forward", aRev: "Reverse", aL: "← Left", aR: "Right →",
       tNote: "The classroom whiteboard is on top, the phone card below. Draw numbers, mark them on the card if you have them and call your win: ambo is 2 drawn numbers in the same row, terno 3, and so on up to tombola.",
       tLim: "Whiteboard", tPhone: "Phone", tDraw: "Draw", tFor: "Playing for", tPrima: "Before",
       tCard: "Card 481207", tMarked: n => `${n} marked`,
@@ -210,145 +208,100 @@
   });
   label();
 
-  /* ---------- Wifora: the PC's audio on the phone ---------- */
+  /* ---------- Wifora 2: the PC goes on air, the phone scans the code and plays it ---------- */
 
   function wifora(root, narrow) {
-    const ICON_WIFI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg>';
-    const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
-    const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
-    const ICON_VOL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
-
+    const LOGO = '<img src="assets/demo/wifora-logo.svg" alt="" width="26" height="17">';
+    const MODES = ["Auto", "Video", "Weak"];
     html(root, `
       <div class="wf${narrow ? " narrow" : ""}">
         <div class="wf-pc">
-          <div class="wf-bar"><img src="assets/demo/wifora-logo.webp" alt="" width="16" height="16">Wifora<span class="wf-host">localhost:3975</span></div>
-          <div class="wf-body"></div>
+          <div class="wf-air">
+            <div class="wf-brand">${LOGO}Wifora</div>
+            <div class="wf-title"><b></b><button class="wf-stop" type="button"><i aria-hidden="true"></i><span data-t="wStop"></span></button></div>
+            <div class="wf-soft wf-detail" aria-live="polite"></div>
+            <div class="wf-play-area"><button class="wf-start" type="button"><i aria-hidden="true"></i><span data-t="wStart"></span></button><canvas aria-hidden="true"></canvas></div>
+            <div class="wf-modes" role="radiogroup">${MODES.map((m, i) => `<button type="button" role="radio" data-m="${i}" data-t="wMode${m}"></button>`).join("")}</div>
+            <div class="wf-soft wf-hint"></div>
+          </div>
+          <div class="wf-side">
+            <div class="wf-qr"><img src="assets/demo/wifora-codice.svg" alt="" width="92" height="92"></div>
+            <div><b data-t="wScanK"></b><div class="wf-code">K7MP4X</div><div class="wf-state"></div></div>
+          </div>
         </div>
-        <div class="wf-air" aria-hidden="true">${ICON_WIFI}<i></i><i></i><i></i><i></i><i></i></div>
         <div class="wf-phone"><div class="wf-screen" aria-live="polite"></div></div>
       </div>`);
-    const box = root.firstElementChild, pc = root.querySelector(".wf-body"), phone = root.querySelector(".wf-screen");
-    const packets = [...root.querySelectorAll(".wf-air i")];
-    let live = false, link = "wait", playing = false, volume = 0.7, timers = [], audio = null, ping = 4, pingAt = 0, active = false;
-    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-
-    // Not a real code: it only looks like one.
-    function drawQR(canvas) {
-      const n = 25, ctx = canvas.getContext("2d");
-      canvas.width = canvas.height = n;
-      let seed = 7;
-      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, n, n);
-      ctx.fillStyle = "#111113";
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (rnd() < 0.47) ctx.fillRect(x, y, 1, 1);
-      for (const [x, y] of [[0, 0], [n - 7, 0], [0, n - 7]]) {
-        ctx.fillStyle = "#fff"; ctx.fillRect(x - 1, y - 1, 9, 9);
-        ctx.fillStyle = "#111113"; ctx.fillRect(x, y, 7, 7);
-        ctx.fillStyle = "#fff"; ctx.fillRect(x + 1, y + 1, 5, 5);
-        ctx.fillStyle = "#111113"; ctx.fillRect(x + 2, y + 2, 3, 3);
-      }
-    }
+    const $ = s => root.querySelector(s);
+    const box = root.firstElementChild, air = $(".wf-air"), qr = $(".wf-qr"), phone = $(".wf-phone"), screen = $(".wf-screen"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+    const modes = [...root.querySelectorAll(".wf-modes button")];
+    let live = false, link = "wait", playing = false, mode = 0, timers = [], audio = null, active = false, saved = 0, savedAt = 0, moved = 0;
+    const BARS = 34, levels = new Float32Array(BARS);
+    const later = (fn, ms) => timers.push(setTimeout(fn, still.matches ? 0 : ms));
 
     function renderPC() {
-      if (!live) {
-        pc.innerHTML = `
-          <div class="wf-k" data-t="wSongK"></div>
-          <div class="wf-song"><div><b data-t="wSong"></b><span data-t="wSongSub"></span></div><div class="wf-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-          <div class="wf-text" data-t="wIdle"></div>
-          <button class="wf-btn" type="button" data-t="wStart"></button>`;
-        pc.querySelector("button").onclick = () => { live = true; link = "ready"; renderPC(); renderPhone(); };
-      } else {
-        pc.innerHTML = `
-          <div class="wf-room"><div class="wf-qr"><canvas></canvas></div><div><div class="wf-k" data-t="wRoom"></div><div class="wf-code">K7P2M9XA</div><div class="wf-url">192.168.1.50:3975</div></div></div>
-          <div><div class="wf-k" data-t="wLevel" style="margin-bottom:5px"></div><div class="wf-meter"><i></i></div></div>
-          <div class="wf-dev"></div>
-          <div class="wf-foot"><div class="wf-row"><span class="wf-dot ok"></span><span class="wf-k" data-t="wLive" style="color:inherit"></span></div><button class="wf-btn ghost" type="button" data-t="wStop"></button></div>`;
-        drawQR(pc.querySelector("canvas"));
-        pc.querySelector(".wf-foot button").onclick = stopAll;
-        renderDevice();
-      }
-      texts(pc);
-      replay(pc, "enter");
+      air.classList.toggle("on", live);
+      $(".wf-title b").textContent = t(live ? "wOn" : "wOff");
+      $(".wf-detail").textContent = t(!live ? "wOffDetail" : link === "on" ? "wOne" : "wNone");
+      $(".wf-stop").hidden = !live;
+      $(".wf-start").hidden = live;
+      modes.forEach((b, i) => { b.setAttribute("aria-checked", i === mode); });
+      $(".wf-hint").textContent = t("wHint" + MODES[mode]);
+      $(".wf-state").textContent = t(link !== "on" ? "wSame" : playing ? "wGood" : "wPaused");
     }
-
-    function renderDevice(fresh) {
-      const dev = pc.querySelector(".wf-dev");
-      if (!dev) return;
-      if (link === "on") {
-        dev.className = "wf-dev" + (fresh ? " new" : "");
-        dev.innerHTML = `<span>${t("wPhone")}</span><span>Ping ${ping} ms · 256 kbps</span>`;
-      } else {
-        dev.className = "wf-dev none";
-        dev.textContent = t("wNone");
-      }
-    }
-
     function renderPhone() {
-      phone.className = "wf-screen";
-      if (link === "wait") {
-        phone.innerHTML = `<img class="wf-logo" src="assets/demo/wifora-logo.webp" alt="" width="34" height="34"><div class="wf-text" data-t="wWait"></div>`;
-      } else if (link === "ready" || link === "scan") {
-        phone.innerHTML = `<div class="wf-cam${link === "scan" ? " scan" : ""}"></div><div class="wf-text" data-t="wScanHint"></div><button class="wf-btn" type="button" data-t="wScan"${link === "scan" ? " disabled" : ""}></button>`;
-        phone.querySelector("button").onclick = scan;
-      } else if (link === "connecting") {
-        phone.innerHTML = `<div class="wf-status"><span class="wf-dot warn"></span><span data-t="wConnecting"></span></div>`;
-      } else {
-        phone.className = "wf-screen top";
-        phone.innerHTML = `
-          <div class="wf-status"><span class="wf-dot ok"></span><span data-t="wConnected"></span></div>
-          <button class="wf-play" type="button"></button>
-          <div class="wf-text"></div>
-          <div class="wf-meter"><i></i></div>
-          <label class="wf-vol">${ICON_VOL}<input type="range" min="0" max="1" step="0.01"></label>
-          <div class="wf-stats">48 kHz · ~40 ms</div>`;
-        const vol = phone.querySelector("input");
-        vol.value = volume;
-        vol.setAttribute("aria-label", t("wVol"));
-        vol.oninput = () => { volume = +vol.value; audio?.setVolume(volume); };
-        phone.querySelector(".wf-play").onclick = () => (playing ? pause() : play());
-        playButton();
+      phone.classList.toggle("on", link === "on" && playing);
+      if (link === "wait") screen.innerHTML = `<b data-t="wWait"></b><div class="wf-soft" data-t="wWaitDetail"></div>`;
+      else if (link === "ready" || link === "scan") screen.innerHTML = `<div class="wf-cam"><img src="assets/demo/wifora-codice.svg" alt="" width="84" height="84"></div><button class="wf-scan" type="button" data-t="wScan"></button>`;
+      else {
+        screen.innerHTML = `<b></b><button class="wf-toggle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M8 4.5v15l12-7.5z"/><path class="pause" d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg><span></span></button><div class="wf-soft wf-saved"></div>`;
+        screen.querySelector("button").onclick = () => (playing ? pause() : play());
+        playState();
       }
-      texts(phone);
-      if (link !== "scan") { phone.style.animation = "none"; void phone.offsetWidth; phone.style.animation = ""; }
+      texts(screen);
+      const scan = screen.querySelector(".wf-scan");
+      if (scan) scan.onclick = connect;
+      if (!still.matches) replay(screen, "wf-swap");
+    }
+    function playState() {
+      if (link !== "on") return;
+      phone.classList.toggle("on", playing);
+      screen.querySelector("b").textContent = t(playing ? "wPlaying" : "wPaused");
+      screen.querySelector(".wf-toggle span").textContent = t(playing ? "wPause" : "wResume");
+      savedText();
+      renderPC();
+    }
+    function savedText() {
+      const el = screen.querySelector(".wf-saved");
+      if (el) el.textContent = saved ? t("wSaved", saved) : "";
     }
 
-    function playButton() {
-      const b = phone.querySelector(".wf-play");
-      if (!b) return;
-      b.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
-      b.setAttribute("aria-label", t(playing ? "wPause" : "wPlay"));
-      phone.querySelector(".wf-text").textContent = t(playing ? "wPlaying" : "wTap");
-    }
+    $(".wf-start").onclick = () => { live = true; link = "ready"; renderPC(); renderPhone(); };
+    $(".wf-stop").onclick = stopAll;
+    modes.forEach((b, i) => { b.onclick = () => { mode = i; renderPC(); }; });
+    $(".wf-modes").addEventListener("keydown", e => {
+      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      mode = (mode + d + 3) % 3; renderPC(); modes[mode].focus();
+    });
 
-    function scan() {
+    function connect() {
+      if (link !== "ready") return;
       link = "scan";
-      phone.querySelector(".wf-cam").classList.add("scan");
-      phone.querySelector("button").disabled = true;
-      pc.querySelector(".wf-qr")?.classList.add("scan");
-      later(() => { link = "connecting"; renderPhone(); }, still.matches ? 0 : 900);
-      later(() => {
-        link = "on";
-        box.classList.add("linked");
-        pc.querySelector(".wf-qr")?.classList.remove("scan");
-        renderPhone(); renderDevice(true);
-      }, still.matches ? 0 : 1500);
+      audio ||= music();                                        // made inside the tap, or a phone would keep it silent
+      audio?.wake();
+      screen.querySelector(".wf-cam").classList.add("scan");
+      qr.classList.add("scan");
+      screen.querySelector(".wf-scan").disabled = true;
+      later(() => { link = "on"; saved = 0; qr.classList.remove("scan"); renderPhone(); play(); }, 850);
     }
-
-    function play() {
-      audio ||= music();
-      if (!audio) return;
-      audio.start(volume);
-      playing = true;
-      playButton();
-    }
-    function pause() { audio?.stop(); playing = false; playButton(); }
+    function play() { audio ||= music(); audio?.start(); playing = true; savedAt = 0; playState(); }
+    function pause() { audio?.stop(); playing = false; playState(); }
     document.addEventListener("visibilitychange", () => { if (document.hidden && playing) pause(); });
-
     function stopAll() {
-      pause();
       timers.forEach(clearTimeout); timers = [];
-      live = false; link = "wait";
-      box.classList.remove("linked");
+      audio?.stop();
+      playing = live = false; link = "wait"; qr.classList.remove("scan");
       renderPC(); renderPhone();
     }
 
@@ -384,7 +337,8 @@
       };
       const data = new Uint8Array(analyser.fftSize);
       return {
-        start(v) {
+        wake() { ctx.resume(); },
+        start(v = 0.8) {
           ctx.resume();
           master.gain.cancelScheduledValues(ctx.currentTime);
           master.gain.setValueAtTime(0.9 * v, ctx.currentTime);
@@ -397,7 +351,6 @@
           timer = 0;
           setTimeout(() => { if (!timer) ctx.suspend(); }, 300);
         },
-        setVolume(v) { master.gain.setTargetAtTime(0.9 * v, ctx.currentTime, 0.03); },
         level() {
           analyser.getByteTimeDomainData(data);
           let sum = 0;
@@ -407,25 +360,29 @@
       };
     }
 
-    let shown = false;
+    // The bars are the loudness of the last seconds, like in the app. A silent PC is a flat row of dots.
+    function bars() {
+      const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.min(3, (devicePixelRatio || 1) * 1.2);
+      if (!w) return;
+      if (canvas.width !== Math.round(w * k)) { canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); }
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#fff";
+      const gap = w / BARS, wide = gap * 0.5;
+      levels.forEach((l, i) => { const tall = Math.max(wide, l * h); ctx.beginPath(); ctx.roundRect(i * gap, (h - tall) / 2, wide, tall, wide / 2); ctx.fill(); });
+    }
     function tick(dt, ts) {
-      const fake = 0.45 + 0.25 * Math.sin(ts / 260) * Math.sin(ts / 710) + 0.12 * Math.sin(ts / 90);
-      pc.querySelectorAll(".wf-eq i").forEach((b, i) => { b.style.transform = `scaleY(${(0.35 + 0.65 * Math.abs(Math.sin(ts / (170 + i * 45) + i * 1.7))).toFixed(3)})`; });
-      const pcLevel = pc.querySelector(".wf-meter i");
-      if (pcLevel) pcLevel.style.transform = `scaleX(${Math.max(0.05, fake).toFixed(3)})`;
-      const phoneLevel = phone.querySelector(".wf-meter i");
-      if (phoneLevel) phoneLevel.style.transform = `scaleX(${playing && audio ? audio.level().toFixed(3) : 0})`;
-      // packets travel from the PC to the phone while they are linked
-      const on = link === "on" && !still.matches;
-      if (on || shown) {
-        packets.forEach((p, k) => {
-          const f = (ts / 560 + k / packets.length) % 1, d = (f - 0.5) * (narrow ? 34 : 38);
-          p.style.transform = narrow ? `translateY(${d.toFixed(1)}px)` : `translateX(${d.toFixed(1)}px)`;
-          p.style.opacity = on ? Math.sin(Math.PI * f).toFixed(3) : 0;
-        });
-        shown = on;
+      if (ts - moved > 75) {
+        moved = ts;
+        levels.copyWithin(0, 1);
+        const wave = 0.5 + 0.34 * Math.sin(ts / 620) + 0.14 * Math.sin(ts / 170);
+        levels[BARS - 1] = live ? Math.max(0.08, playing && audio ? Math.min(1, audio.level() * 1.5) : wave) : 0;
+        bars();
       }
-      if (link === "on" && ts - pingAt > 2600) { pingAt = ts; ping = 3 + Math.floor(Math.random() * 6); renderDevice(); }
+      if (playing) {
+        savedAt += dt;
+        if (savedAt > 2.4) { savedAt = 0; saved += 1 + Math.floor(Math.random() * 4); savedText(); }
+      }
     }
 
     renderPC(); renderPhone();
@@ -433,217 +390,222 @@
       note: "wNote",
       start() { if (!active) { active = true; clock.add(tick); } },
       stop() { active = false; clock.remove(tick); stopAll(); },
-      relabel() { if (link !== "scan" && link !== "connecting") { renderPC(); renderPhone(); } },
+      relabel() { texts(root); renderPC(); if (link !== "scan") renderPhone(); },
     };
   }
 
-  /* ---------- Accelero: you drive, the phone tells you what the car is doing ---------- */
+  /* ---------- Accelero: a road runs around the phone, and the phone only knows what its sensors feel ---------- */
 
   function accelero(root, narrow) {
     const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
     const INFO = svg('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>');
-    const RECAL = svg('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>');
+    // The road: a rounded rectangle, 340 × 540. X, Y, B, R describe its centre line.
+    const X = 24, Y = 24, B = 516, E = 316, R = 76, ARC = R * Math.PI / 2, UP = B - Y - 2 * R, ACROSS = E - X - 2 * R;
+    const LAP = 2 * (UP + ACROSS) + 4 * ARC;
+    const ring = `<rect x="${X}" y="${Y}" width="${E - X}" height="${B - Y}" rx="${R}"/>`;
     html(root, `
       <div class="ac${narrow ? " narrow" : ""}">
-        <div class="ac-phone ac-idle">
-          <div class="ac-cues" aria-hidden="true" hidden><div></div><div></div><div></div><div></div></div>
-          <div class="ac-head"><span>${INFO}</span><span class="ac-phase"></span><button class="ac-end" type="button" data-t="aEnd"></button></div>
-          <div class="ac-main" aria-live="polite"></div>
-          <div class="ac-foot"></div>
-        </div>
-        <div class="ac-drive off">
-          <span class="ac-pl" data-t="aGas"></span>
-          <div class="ac-pad" tabindex="0" role="application">
-            <i class="ac-fill gas"></i><i class="ac-fill brake"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-            <span class="ac-knob"></span>
+        <div class="ac-scene">
+          <svg class="ac-road" viewBox="0 0 340 540" aria-hidden="true"><g class="edge">${ring}</g><g class="tar">${ring}</g><g class="dash">${ring}</g></svg>
+          <div class="ac-car" aria-hidden="true"><i class="ac-beam"></i><img src="assets/demo/accelero-auto.webp" alt="" width="28" height="52" draggable="false"><i class="ac-wash"></i><i class="ac-stop"></i><i class="ac-stop"></i><i class="ac-rev"></i><i class="ac-rev"></i></div>
+          <div class="ac-phone ac-idle">
+            <div class="ac-cues" aria-hidden="true" hidden><div></div><div></div><div></div><div></div></div>
+            <div class="ac-head"><span>${INFO}</span><span class="ac-phase"></span><button class="ac-end" type="button" data-t="aEnd"></button></div>
+            <div class="ac-main" aria-live="polite"></div>
+            <div class="ac-foot"></div>
           </div>
-          <span class="ac-pl" data-t="aBrake"></span>
         </div>
+        <div class="ac-tools"><button class="ac-pb ac-gas" type="button" data-t="aHold"></button><button class="ac-pb ac-gear" type="button"></button></div>
       </div>`);
     const $ = s => root.querySelector(s);
-    const phone = $(".ac-phone"), cues = $(".ac-cues"), rows = [...cues.children], main = $(".ac-main"), foot = $(".ac-foot"), phaseEl = $(".ac-phase");
-    const drive = $(".ac-drive"), pad = $(".ac-pad"), knob = $(".ac-knob"), [fillGas, fillBrake] = root.querySelectorAll(".ac-fill");
-    const keys = { up: 0, down: 0, left: 0, right: 0 };
+    const box = root.firstElementChild, phone = $(".ac-phone"), cues = $(".ac-cues"), rows = [...cues.children], main = $(".ac-main"), foot = $(".ac-foot"), phaseEl = $(".ac-phase");
+    const car = $(".ac-car"), gas = $(".ac-gas"), gearBtn = $(".ac-gear");
     const LABEL = { stop: "aStop", acc: "aAcc", dec: "aDec", const: "aConst" };
-    let fmt, phase = "idle", motion = null, active = false, last, v = 0, a = 0, lat = 0, noise = 0;
-    let shown = "stop", changed = 0, printed = 0, calibTimer = 0, span = 0, hover = false;
-    // where the finger is (px, py) and where the knob is (kx, ky), from -1 to 1, up is positive
-    let holding = false, px = 0, py = 0, kx = 0, ky = 0, R = 0, drawn = "", fills = "";
-    import("./accelero/cues.mjs").then(m => { motion = new m.CueMotion(); }, () => {});
+    const STEP = 1 / 60;
+    let fmt, phase = "idle", kit = null, motion = null, engine = null, active = false, hover = false;
+    let holding = false, gear = 1, want = 1, rest = 0;
+    let time = 0, debt = 0, s = 90, v = 0, a = 0, yaw = 0, rough = [0, 0, 0], past = [], fixAt = 0;
+    let shown = "stop", printed = 0, span = 0;
+    Promise.all([import("./accelero/engine.mjs"), import("./accelero/cues.mjs")]).then(([e, c]) => { kit = { ...e, ...c }; }, () => {});
+
+    // Where the car is after `d` pixels, counterclockwise from the bottom of the right side.
+    function place(d) {
+      d = ((d % LAP) + LAP) % LAP;
+      const legs = [[E, B - R, UP, 0], [E - R, Y, ACROSS, 1], [X, Y + R, UP, 2], [X + R, B, ACROSS, 3]];
+      for (const [x, y, len, k] of legs) {
+        const h = -k * Math.PI / 2, dx = Math.sin(h), dy = -Math.cos(h);
+        if (d <= len) return { x: x + dx * d, y: y + dy * d, h, bend: false };
+        d -= len;
+        if (d <= ARC) {
+          const th = d / R, cx = x + dx * len - Math.cos(h) * R, cy = y + dy * len - Math.sin(h) * R;
+          return { x: cx + R * Math.cos(h - th), y: cy + R * Math.sin(h - th), h: h - th, bend: true };
+        }
+        d -= ARC;
+      }
+    }
+    function drawCar() {
+      const p = place(s);
+      car.style.transform = `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) rotate(${(p.h * 180 / Math.PI).toFixed(2)}deg)`;
+    }
 
     function setPhase(p) {
       phase = p;
       phone.classList.toggle("ac-idle", p === "idle");
       phone.classList.toggle("ac-calib", p === "calib");
-      drive.classList.toggle("off", p !== "live");
-      if (p !== "live") { release(); cues.hidden = true; }
+      box.classList.toggle("off", p !== "live");
+      gas.disabled = gearBtn.disabled = p !== "live";
+      if (p !== "live") { hold(false); cues.hidden = true; }
       if (p === "idle") {
         delete phone.dataset.tone;
-        v = a = lat = 0;
+        v = a = yaw = 0; gear = want = 1; engine = null;
+        car.className = "ac-car";
+        gearText();
         main.innerHTML = `<div class="ac-title" data-t="aTitle"></div><div class="ac-sub" data-t="aSub"></div>`;
         foot.innerHTML = `<button class="ac-pb go" type="button" data-t="aStart"></button>`;
-        foot.firstElementChild.onclick = () => setPhase("calib");
+        foot.firstElementChild.onclick = begin;
       } else if (p === "calib") {
-        main.innerHTML = `<div class="ac-title" data-t="aCalib"></div><div class="ac-sub" data-t="aCalibSub"></div><div class="ac-bar"><i></i></div>`;
+        main.innerHTML = `<div class="ac-title" data-t="aCalib"></div><div class="ac-sub" data-t="aCalibSub"></div>`;
         foot.innerHTML = "";
-        const bar = main.querySelector(".ac-bar i");
-        if (still.matches) bar.style.transform = "scaleX(1)";
-        else bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 1100, easing: "linear", fill: "forwards" });
-        clearTimeout(calibTimer);
-        calibTimer = setTimeout(() => setPhase("live"), 1150);
       } else {
         main.innerHTML = `
           <div class="ac-kmh"><span>0</span><small>km/h</small></div>
           <div class="ac-label"></div>
           <div class="ac-val"><span>0,0</span><small>m/s²</small></div>
           <div class="ac-gauge" aria-hidden="true"><div class="ac-track"><i></i><i></i></div><b></b></div>`;
-        foot.innerHTML = `<button class="ac-pb" type="button">${RECAL}<span data-t="aRecal"></span></button>`;
-        foot.firstElementChild.onclick = () => setPhase("calib");
-        shown = v < 0.15 ? "stop" : "const";
-        phone.dataset.tone = shown;
-        main.querySelector(".ac-label").textContent = t(LABEL[shown]);
+        shown = "";
         printed = 0;
       }
       texts(phone);
       if (!still.matches) replay(main, "ac-swap");
     }
+    function begin() {
+      if (!kit) return;
+      engine = kit.createEngine();
+      motion = new kit.CueMotion();
+      time = debt = fixAt = 0; past = [];
+      setPhase("calib");
+    }
     $(".ac-end").onclick = () => setPhase("idle");
 
-    function release() { holding = false; drive.classList.remove("hold"); for (const k in keys) keys[k] = 0; }
+    function hold(on) { holding = on; box.classList.toggle("hold", on); }
+    function gearText() { gearBtn.textContent = t(want > 0 ? "aBack" : "aFront"); }
+    // The gear goes in only when the car is still: before that it brakes by itself.
+    gearBtn.onclick = () => { want = -want; hold(false); gearText(); };
 
-    // A joystick: the knob goes where you press, stays inside the ring and comes back to the middle when you let go.
-    function aim(e) {
-      const r = pad.getBoundingClientRect(), k = r.width / pad.offsetWidth;
-      const x = (e.clientX - r.left - r.width / 2) / (R * k), y = -(e.clientY - r.top - r.height / 2) / (R * k), d = Math.max(1, Math.hypot(x, y));
-      px = x / d; py = y / d;
-    }
-    function reach() { if (!R && pad.offsetWidth) R = pad.offsetWidth / 2 - knob.offsetWidth / 2 - 6; }
-    drive.addEventListener("pointerdown", e => {
-      e.preventDefault();
-      reach();
+    box.addEventListener("pointerdown", e => {
+      if (e.button || e.target.closest("button:not(.ac-gas)")) return;
       if (phase !== "live") {                                   // not driving yet: point at the button that starts
         const go = foot.querySelector(".ac-pb");
         if (go && !still.matches) replay(go, "ac-nudge");
         return;
       }
-      holding = true;
-      drive.classList.add("hold");
-      aim(e);
-      try { drive.setPointerCapture(e.pointerId); } catch {}
+      e.preventDefault();
+      gas.focus({ preventScroll: true });
+      hold(true);
+      try { box.setPointerCapture(e.pointerId); } catch {}
     });
-    drive.addEventListener("pointermove", e => { if (holding) aim(e); });
-    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) drive.addEventListener(ev, () => { holding = false; drive.classList.remove("hold"); });
-    drive.addEventListener("contextmenu", e => e.preventDefault());
+    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) box.addEventListener(ev, () => hold(false));
+    box.addEventListener("contextmenu", e => e.preventDefault());
     root.addEventListener("pointerenter", () => { hover = true; });
     root.addEventListener("pointerleave", () => { hover = false; });
-
-    const ARROWS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
     const onKey = on => e => {
-      const k = ARROWS[e.key];
-      if (!k || !active || phase !== "live" || e.altKey || e.ctrlKey || e.metaKey) return;
-      // the arrows drive only while you are on the demo, so the page still scrolls with them elsewhere
-      if (on && !hover && !root.contains(document.activeElement) && document.activeElement !== title) return;
+      if (phase !== "live" || e.altKey || e.ctrlKey || e.metaKey) return;
+      const here = document.activeElement;
+      const pressed = e.key === "ArrowUp" ? hover || root.contains(here) || here === title : (e.key === " " || e.key === "Enter") && here === gas;
+      if (!on && holding && ["ArrowUp", " ", "Enter"].includes(e.key)) return hold(false);
+      if (!on || !pressed) return;
       e.preventDefault();
-      keys[k] = on ? 1 : 0;
+      hold(true);
     };
-    const down = onKey(true), up = onKey(false);
+    const down = onKey(true), up = onKey(false), away = () => hold(false);
 
-    function tick(_, ts) {
-      const dt = Math.min(0.5, last === undefined ? 0 : (ts - last) / 1000);
-      last = ts;
+    // One sixtieth of a second of driving, then what a phone in its mount would measure.
+    function step() {
+      const push = holding && want === gear && phase === "live", top = gear > 0 ? 12.5 : 4;
+      let target = 0;
+      if (push) target = gear * (gear > 0 ? 2.9 : 1.5) * (1 - Math.abs(v) / top);
+      else if (v) target = -Math.sign(v) * 3.2;
+      a += (target - a) * (1 - Math.exp(-STEP / 0.13));
+      const before = v;
+      v += a * STEP;
+      if (!push && before * v <= 0) v = a = 0;
+      rest = v ? 0 : rest + STEP;
+      if (want !== gear && rest > 0.5) gear = want;
+      s += v * 15 * STEP;
+      const bend = place(s).bend ? v / (v > 0 ? 42 : 11) : 0;
+      yaw += (bend - yaw) * (1 - Math.exp(-STEP / 0.12));
+      const shake = 0.015 + (v ? 0.16 : 0);
+      rough = rough.map(n => n * 0.55 + (Math.random() - 0.5) * shake * 2);
+      time += STEP;
+      engine.feed(time, [-v * yaw + rough[0], 9.81 + rough[1], -a + rough[2]], [0.02 * rough[0], yaw + 0.02 * rough[1], 0.02 * rough[2]]);
+      past.push(Math.abs(v));
+      if (past.length > 25) past.shift();
+      if (time > fixAt) { fixAt = time + 0.5; engine.gps({ now: time, t: time, speed: past[0], accuracy: 5 }); }
+    }
 
-      // the knob follows the finger closely and springs back more softly
-      let tx = holding ? px : keys.right - keys.left, ty = holding ? py : keys.up - keys.down;
-      if (tx && ty && !holding) { tx *= Math.SQRT1_2; ty *= Math.SQRT1_2; }        // two arrows at once: a diagonal, still inside the ring
-      const follow = 1 - Math.exp(-Math.min(dt, 0.05) / (holding ? 0.03 : 0.09));
-      kx += (tx - kx) * follow; ky += (ty - ky) * follow;
-      if (Math.abs(kx) < 0.002 && !tx) kx = 0;
-      if (Math.abs(ky) < 0.002 && !ty) ky = 0;
-      reach();
-      const pos = `translate(${(kx * R).toFixed(1)}px, ${(-ky * R).toFixed(1)}px)`;
-      if (pos !== drawn) { knob.style.transform = drawn = pos; }
-      const f = `${Math.max(0, ky).toFixed(2)} ${Math.max(0, -ky).toFixed(2)}`;
-      if (f !== fills) { fills = f; fillGas.style.opacity = (Math.max(0, ky) * 0.75).toFixed(3); fillBrake.style.opacity = (Math.max(0, -ky) * 0.75).toFixed(3); }
-      if (phase !== "live") return;
+    function tick(dt, ts) {
+      if (!engine) return;
+      debt = Math.min(0.1, debt + dt);
+      while (debt >= STEP) { step(); debt -= STEP; }
+      const r = engine.read();
+      if (phase === "calib") { if (r.phase === "live") setPhase("live"); return; }
+      drawCar();
+      const lights = "ac-car on" + (v && !(holding && want === gear) ? " brake" : "") + (gear < 0 ? " back" : "");
+      if (car.className !== lights) car.className = lights;
 
-      // A small car: gas pushes less the faster it goes, rolling slows it down a little.
-      // Small steps, so a slow screen does not make a slow car.
-      const gas = Math.max(0, ky), brake = Math.max(0, -ky);
-      for (let left = dt; left > 0; left -= 0.02) {
-        const h = Math.min(0.02, left);
-        let target = 0;
-        if (gas > 0.05) target = 2.7 * gas * (1 - v / 36);
-        else if (brake > 0.05 && v > 0) target = -5.2 * brake;
-        else if (v > 0) target = -(0.1 + 0.0002 * v * v);
-        a += (target - a) * (1 - Math.exp(-h / 0.22));
-        v = Math.max(0, v + a * h);
-        if (v === 0 && a < 0) a = 0;
-        lat += (kx * Math.min(1, v / 6) * 3.2 - lat) * (1 - Math.exp(-h / 0.15));
-      }
-      noise += ((Math.random() - 0.5) * (v > 0.3 ? 0.16 : 0) - noise) * 0.2;   // a real sensor never reads perfectly still
-      const reading = a + noise;
-
-      const state = v < 0.15 && Math.abs(a) < 0.3 ? "stop" : a > 0.35 ? "acc" : a < -0.35 ? "dec" : "const";
       const label = main.querySelector(".ac-label");
-      if (state !== shown && ts - changed > 260) {
-        shown = state; changed = ts;
-        phone.dataset.tone = state;
-        label.textContent = t(LABEL[state]);
+      if (r.state !== shown) {
+        shown = r.state;
+        phone.dataset.tone = shown;
+        label.textContent = t(LABEL[shown]);
         if (!still.matches) label.animate([{ transform: "translateY(3px)" }, { transform: "none" }], { duration: 115, easing: "ease-out" });
       }
-      // numbers change ten times a second, like on the real screen
-      if (ts - printed > 100) {
+      const along = r.direction < 0 ? -r.a : r.a;
+      if (ts - printed > 100) {                                 // numbers a person can read: ten a second
         printed = ts;
-        main.querySelector(".ac-kmh span").textContent = Math.round(v * 3.6);
-        main.querySelector(".ac-val span").textContent = fmt.format(Math.abs(reading) < 0.05 ? 0 : reading);
+        main.querySelector(".ac-kmh span").textContent = r.speed === null ? "–" : Math.round(r.speed * 3.6);
+        main.querySelector(".ac-val span").textContent = fmt.format(Math.abs(along) < 0.05 ? 0 : along);
       }
-      const size = Math.max(-1, Math.min(1, reading / 4)), [gn, gp] = main.querySelectorAll(".ac-track i");
+      const size = Math.max(-1, Math.min(1, along / 4)), [gn, gp] = main.querySelectorAll(".ac-track i");
       gp.style.transform = `scaleX(${Math.max(0, size).toFixed(3)})`;
       gn.style.transform = `scaleX(${Math.max(0, -size).toFixed(3)})`;
-      const turn = Math.abs(lat) > 0.6 ? Math.sign(lat) : 0;
-      const head = t(turn > 0 ? "aR" : turn < 0 ? "aL" : shown === "stop" ? "aListen" : "aFwd");
+      const head = t(r.turn > 0 ? "aR" : r.turn < 0 ? "aL" : !r.direction ? "aListen" : r.direction < 0 ? "aRev" : "aFwd");
       if (phaseEl.textContent !== head) phaseEl.textContent = head;
-      const side = turn > 0 ? "right" : turn < 0 ? "left" : "";
+      const side = r.turn > 0 ? "right" : r.turn < 0 ? "left" : "";
       if (cues.dataset.turn !== side) cues.dataset.turn = side;
-
-      const hide = !motion || still.matches;
-      if (cues.hidden !== hide) cues.hidden = hide;
-      if (!hide) {
-        motion.advance(dt, { speed: v, direction: 1, a: reading, state: shown, lateral: lat, sideThreshold: 0.5 });
-        span ||= cues.offsetHeight;
-        rows.forEach((row, i) => {
-          const { x, y, opacity } = motion.row(i, rows.length);
-          row.style.transform = `translate3d(${(x * 10).toFixed(2)}px, ${(y * span).toFixed(2)}px, 0)`;
-          row.style.opacity = opacity.toFixed(3);
-        });
-      }
+      if (cues.hidden !== still.matches) cues.hidden = still.matches;
+      if (still.matches) return;
+      motion.advance(dt, r);
+      span ||= cues.offsetHeight;
+      rows.forEach((row, i) => {
+        const { x, y, opacity } = motion.row(i, rows.length);
+        row.style.transform = `translate3d(${(x * 9).toFixed(2)}px, ${(y * span).toFixed(2)}px, 0)`;
+        row.style.opacity = opacity.toFixed(3);
+      });
     }
 
     function relabel() {
       fmt = new Intl.NumberFormat(lang() === "it" ? "it-IT" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" });
       texts(root);
-      pad.setAttribute("aria-label", t("aPad"));
-      const label = main.querySelector(".ac-label");
-      if (label) label.textContent = t(LABEL[shown]);
-      printed = 0;
+      gearText();
+      shown = ""; printed = 0;
     }
     relabel();
     setPhase("idle");
+    drawCar();
     return {
       note: "aNote",
       start() {
         if (active) return;
-        active = true; last = undefined;
-        addEventListener("keydown", down); addEventListener("keyup", up);
+        active = true;
+        addEventListener("keydown", down); addEventListener("keyup", up); addEventListener("blur", away);
         clock.add(tick);
       },
       stop() {
         active = false;
         clock.remove(tick);
-        removeEventListener("keydown", down); removeEventListener("keyup", up);
-        release();
-        kx = ky = 0; drawn = fills = "";
-        knob.style.transform = ""; fillGas.style.opacity = fillBrake.style.opacity = "";
+        removeEventListener("keydown", down); removeEventListener("keyup", up); removeEventListener("blur", away);
+        setPhase("idle");
       },
       relabel,
     };

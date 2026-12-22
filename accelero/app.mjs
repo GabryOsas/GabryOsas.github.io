@@ -1,7 +1,6 @@
-import { createDetector } from './detector.mjs?v=3';
-import { CueMotion } from './cues.mjs?v=3';
-import { createCalibration } from './calibration.mjs?v=3';
-import { createCheckup, DURATION } from './checkup.mjs?v=3';
+import { createEngine, readMotion } from './engine.mjs?v=4';
+import { CueMotion } from './cues.mjs?v=4';
+import { createCheckup, DURATION } from './checkup.mjs?v=4';
 
 const $ = (id) => document.getElementById(id);
 const clock = () => performance.now() / 1000;
@@ -13,30 +12,14 @@ const format = new Intl.NumberFormat('it-IT', {
 });
 const intro = $('sub').textContent;
 const speedEnabled = () => $('gps').checked;
-let detector, calibration, checkup, timer, geoId, lock, lastMotion, gpsDenied;
+let engine, checkup, timer, geoId, lock, lastMotion, gpsDenied;
 let frame, lastSample, fps, lag, accuracy, lastFix;
 let session, phase, report;
 
-// Calibrazione guidata e segno del giroscopio restano sul telefono.
-const store = {
-  get(key) {
-    try {
-      return JSON.parse(localStorage.getItem('accelero:' + key));
-    } catch {
-      return null;
-    }
-  },
-  set(key, value) {
-    try {
-      localStorage.setItem('accelero:' + key, JSON.stringify(value));
-    } catch {
-      /* Navigazione privata: la calibrazione vale solo per questa visita. */
-    }
-  },
-};
-let profile = store.get('profile');
-let yawSign = store.get('yaw');
-let gpsLag = store.get('lag');
+// Gli ultimi minuti di dati grezzi, per capire una misura sbagliata. Restano
+// nella pagina finché non si preme Salva, e non contengono la posizione.
+const LOG = 40000;
+let log = [];
 
 function text(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
@@ -44,7 +27,7 @@ function text(id, value) {
 
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-// Core Motion riporta la gravità con segno opposto alla convenzione web.
+// I dispositivi Apple riportano le accelerazioni con il segno opposto.
 const appleMotion =
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -96,16 +79,15 @@ function screen(state) {
 }
 function reading(data) {
   screen(data.state);
-  cues.hidden = !$('dots').checked || data.tilted || reduce.matches;
+  cues.hidden = !$('dots').checked || reduce.matches;
   cueData = data;
-  const turn = data.tilted ? 0 : data.turn;
+  const turn = data.turn;
   const side = turn > 0 ? 'right' : turn < 0 ? 'left' : '';
   if (cues.dataset.turn !== side) cues.dataset.turn = side;
   const moving =
     data.state !== 'stop' &&
     data.direction &&
-    (data.speed === null || data.speed > 0.3) &&
-    !data.tilted;
+    (data.speed === null || data.speed > 0.2);
   const heading = moving ? (data.direction < 0 ? 'Retromarcia' : 'Avanti') : 'In ascolto';
   text('phase', turn > 0 ? 'Destra →' : turn < 0 ? '← Sinistra' : heading);
   const title = labels[data.state];
@@ -131,54 +113,27 @@ function reading(data) {
   $('gn').style.transform = 'scaleX(' + Math.max(0, -size).toFixed(3) + ')';
 }
 
-const steps = {
-  still: [
-    'Veicolo fermo, motore acceso',
-    'Metti il telefono nel supporto come lo userai e non toccarlo per 4 secondi.',
-  ],
-  go: [
-    'Parti in avanti',
-    'Accelera su un tratto dritto fino a circa 20 km/h. Se poi c’è una curva, prendila: serve a verificare il giroscopio.',
-  ],
-  brake: ['Frena fino a fermarti', 'Una frenata normale, poi resta fermo un paio di secondi.'],
-};
-
-function savedLine() {
-  if (!profile?.created) return '';
-  const day = new Date(profile.created).toLocaleDateString('it-IT', {
-    day: 'numeric',
-    month: 'long',
-  });
-  return (
-    'Calibrazione guidata del ' + day + '. Vale finché il telefono resta nella stessa posizione.'
-  );
-}
-
 function showPhase(key) {
   if (phase === key) return;
   phase = key;
   root.dataset.phase = key;
   const live = key === 'live',
     idle = key === 'idle',
-    guided = key === 'calib' || key === 'check',
+    guided = key === 'check',
     done = key === 'report';
   const lines = {
     idle: ['', 'Accelero o no?', intro],
-    rest: profile
-      ? ['Passo 1 di 1', 'Tieni fermo il telefono', 'Con la calibrazione salvata basta un secondo.']
-      : ['Passo 1 di 2', 'Tieni fermo il telefono', 'Ci vuole un secondo a veicolo fermo.'],
-    launch: [
-      'Passo 2 di 2',
-      'Attendo la partenza',
-      'Parti in avanti per calibrare il verso. Se parti in retromarcia, premi Inverti dopo la partenza.',
+    rest: [
+      'Preparazione',
+      'Tieni fermo il telefono',
+      'Ci vuole un secondo a veicolo fermo. Se sei già in marcia ne servono cinque.',
     ],
     lost: ['In pausa', 'Nessun dato dai sensori', 'Controlla i permessi dei sensori nel browser.'],
     live: ['In ascolto', '', ''],
-    calib: ['Calibrazione', '', ''],
     check: [
       'Verifica sensori',
       'Lascia il telefono fermo',
-      `Bastano ${DURATION} secondi. La calibrazione non cambia.`,
+      `Bastano ${DURATION} secondi.`,
     ],
     report: [report?.heading ?? '', report?.title ?? '', report?.sub ?? ''],
   };
@@ -186,7 +141,7 @@ function showPhase(key) {
   text('phase', title);
   text('label', label);
   text('sub', sub);
-  text('msg', idle ? savedLine() : '');
+  text('msg', '');
   $('label').className = live ? 'state' : idle ? '' : 'small';
   $('speed').hidden = !live || !speedEnabled();
   $('value').hidden = !live;
@@ -218,16 +173,14 @@ function progress(value) {
 }
 
 function calibrate() {
-  detector = createDetector({
-    gravitySign: appleMotion ? -1 : 1,
-    profile,
-    yawSign: yawSign === 1 || yawSign === -1 ? yawSign : undefined,
-    gpsLag: Number.isFinite(gpsLag) ? gpsLag : undefined,
-  });
+  // Con il telefono disteso "avanti" è il lato alto di quello che si legge.
+  const turned = ((screenAngle() || 0) * Math.PI) / 180;
+  engine = createEngine({ top: [Math.sin(turned), Math.cos(turned), 0] });
   lastMotion = clock();
   lastSample = fps = lag = accuracy = lastFix = undefined;
   showPhase('rest');
 }
+const screenAngle = () => window.screen.orientation?.angle ?? window.orientation;
 
 async function keepAwake() {
   if (!navigator.wakeLock || document.hidden || !session || lock) return;
@@ -249,39 +202,48 @@ async function keepAwake() {
 // I sensori possono consegnare insieme eventi acquisiti in momenti diversi.
 // Usa lo stesso orologio monotono anche se l'evento riporta il tempo Unix.
 function onMotion(event) {
-  const a = event.acceleration,
-    g = event.accelerationIncludingGravity,
-    r = event.rotationRate;
   if (!session) return;
   const now = clock();
   const stamp = event.timeStamp > 1e12 ? event.timeStamp - performance.timeOrigin : event.timeStamp;
   const t = stamp > 0 && stamp / 1000 <= now + 0.01 ? stamp / 1000 : now;
-  const acc = a && [a.x, a.y, a.z],
-    grav = g && [g.x, g.y, g.z];
-  // Gradi al secondo attorno a x (beta), y (gamma) e z (alpha).
-  const rot =
-    r && [r.beta, r.gamma, r.alpha].every(Number.isFinite)
-      ? [r.beta, r.gamma, r.alpha].map((v) => (v * Math.PI) / 180)
-      : undefined;
+  const sample = readMotion(event, appleMotion);
   if (session.mode === 'check') {
-    checkup.feed(t, acc, grav, rot, now - t);
+    checkup.feed(t, sample, now - t);
     lastMotion = t;
     return;
   }
-  if (!acc || !grav || now - t > 1) return;
-  if (session.mode === 'calib') {
-    calibration.feed(t, acc, grav, rot);
-    lastMotion = t;
-    schedule();
-    return;
-  }
-  if (!detector.feed(t, acc, grav, rot)) return;
+  if (!sample || now - t > 1) return;
+  if (!engine.feed(t, sample.f, sample.w)) return;
+  record(['m', t, ...sample.f, ...(sample.w ?? [])]);
   if (lastSample && t > lastSample) {
     const dt = t - lastSample;
     fps = dt > 0.5 ? undefined : 1 / (0.92 * (fps ? 1 / fps : dt) + 0.08 * dt);
   }
   lastMotion = lastSample = t;
   schedule();
+}
+
+function record(row) {
+  log.push(row.map((x) => (typeof x === 'number' ? +x.toFixed(4) : x)));
+  if (log.length > LOG * 1.1) log = log.slice(-LOG);
+}
+
+async function saveLog() {
+  const data = JSON.stringify({ v: 1, phone: navigator.userAgent, rows: log });
+  const file = new File([data], 'accelero.json', { type: 'application/json' });
+  try {
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      return;
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
 
 function onGps({ coords, timestamp }) {
@@ -297,8 +259,11 @@ function onGps({ coords, timestamp }) {
   accuracy = coords.accuracy;
   const speed = coords.speed ?? null;
   if (session.mode === 'check') checkup.gps({ t: t - lag, speed, accuracy: coords.accuracy, lag });
-  else if (session.mode === 'calib') calibration.gps(t - lag, speed, coords.accuracy);
-  else if (detector.gps(t, t - lag, speed, accuracy)) lastFix = t - lag;
+  else {
+    const fix = { now: t, t: t - lag, speed, accuracy, heading: coords.heading ?? NaN };
+    if (engine.gps(fix)) lastFix = t - lag;
+    record(['g', t, t - lag, speed ?? -1, accuracy, coords.heading ?? -1]);
+  }
   schedule();
 }
 
@@ -348,98 +313,45 @@ function showReport(result) {
       return item;
     }),
   );
-  $('next').textContent = result.next;
   phase = undefined;
   showPhase('report');
 }
 
-function guidedUpdate(t) {
-  const stale = t - lastMotion > 1.5;
-  if (session.mode === 'check') {
-    const elapsed = t - session.started;
-    progress(elapsed / DURATION);
-    text('msg', stale && elapsed > 1.5 ? 'Nessun dato dai sensori finora.' : '');
-    if (elapsed < DURATION) return;
-    const result = checkup.analyse({
-      gpsWanted: session.gps,
-      gpsDenied,
-      profile,
-    });
-    finishSensors();
-    showReport({
-      heading: 'Verifica sensori',
-      title: result.title,
-      sub:
-        result.verdict === 'ok'
-          ? 'Accelerometro, giroscopio e tempi sono regolari.'
-          : 'Le righe evidenziate spiegano cosa cambia nell’uso.',
-      rows: result.rows,
-      next: 'Fatto',
-      again: 'check',
-    });
-    return;
-  }
-  const status = calibration.status();
-  if (status.done) {
-    const { usable, rows, profile: fresh } = status.result;
-    finishSensors();
-    if (usable) {
-      profile = fresh;
-      store.set('profile', fresh);
-      if (fresh.yawSign) {
-        yawSign = fresh.yawSign;
-        store.set('yaw', yawSign);
-      }
-    }
-    showReport({
-      heading: 'Calibrazione',
-      title: usable ? 'Calibrazione completata' : 'Da ripetere',
-      sub: usable
-        ? 'Salvata per questa posizione del telefono. D’ora in poi la retromarcia si riconosce anche alla partenza.'
-        : 'Partenza e frenata non erano sullo stesso asse. Riprova su un tratto dritto.',
-      rows,
-      next: usable ? 'Inizia' : 'Chiudi',
-      again: 'calib',
-    });
-    return;
-  }
-  const [label, sub] = steps[status.step];
-  text('phase', 'Calibrazione · ' + status.index + ' di 3');
-  text('label', label);
-  text('sub', sub);
-  progress(status.progress);
-  text('msg', stale ? 'Nessun dato dai sensori: controlla i permessi.' : status.hint);
+function checkUpdate(t) {
+  const elapsed = t - session.started;
+  progress(elapsed / DURATION);
+  text('msg', t - lastMotion > 1.5 ? 'Nessun dato dai sensori finora.' : '');
+  if (elapsed < DURATION) return;
+  const result = checkup.analyse({ gpsWanted: session.gps, gpsDenied });
+  finishSensors();
+  showReport({
+    heading: 'Verifica sensori',
+    title: result.title,
+    sub:
+      result.verdict === 'ok'
+        ? 'Accelerometro, giroscopio e tempi sono regolari.'
+        : 'Le righe evidenziate spiegano cosa cambia nell’uso.',
+    rows: result.rows,
+  });
 }
 
 function update() {
   const t = clock();
   if (session.mode !== 'drive') {
-    guidedUpdate(t);
+    checkUpdate(t);
     return;
   }
-  const data = detector.read(t);
+  const data = engine.read(t);
   const stale = t - lastMotion > 1.5;
   showPhase(stale ? 'lost' : data.phase);
-  // Quello che il rilevatore impara sul telefono vale anche la prossima volta.
-  if (data.yawSign && data.yawSign !== yawSign) {
-    yawSign = data.yawSign;
-    store.set('yaw', yawSign);
-  }
-  if (data.gpsLag !== null && data.gpsLag !== gpsLag) {
-    gpsLag = data.gpsLag;
-    store.set('lag', gpsLag);
-  }
   if ($('diagnostics').open) {
+    $('save').disabled = log.length < 200;
     const hz = fps && !stale ? Math.round(fps) + ' Hz' : '—';
     const age =
       lastFix === undefined
         ? 'non disponibile'
         : (t - lastFix).toFixed(1).replace('.', ',') + ' s fa';
-    const extra = Number.isFinite(gpsLag) && Math.abs(gpsLag) > 0.05 ? gpsLag : 0;
-    const delay =
-      lag === undefined
-        ? '—'
-        : Math.round((lag + extra) * 1000) + ' ms' + (extra ? ' (stimato dai sensori)' : '');
+    const delay = lag === undefined ? '—' : Math.round((lag + data.gpsLag) * 1000) + ' ms';
     const location = Number.isFinite(accuracy) ? Math.round(accuracy) + ' m' : '—';
     const speed =
       data.speed === null ? '—' : (data.speed * 3.6).toFixed(1).replace('.', ',') + ' km/h';
@@ -449,10 +361,9 @@ function update() {
       'Movimento ' +
         hz +
         (data.gyro ? ' · giroscopio attivo' : ' · senza giroscopio') +
-        '\nCalibrazione ' +
-        (data.calibrated ? 'guidata' : 'dalla partenza') +
-        '\nVerso nelle curve ' +
-        (data.yawSign ? 'verificato' : data.gyro ? 'da imparare' : 'non disponibile') +
+        '\nTelefono girato di ' +
+        Math.abs(Math.round((data.angle * 180) / Math.PI)) +
+        '° rispetto alla marcia' +
         (stopBy ? '\nSosta riconosciuta ' + stopBy : '') +
         (speedEnabled()
           ? '\nVelocità stimata ' +
@@ -466,17 +377,10 @@ function update() {
           : '\nGPS disattivato'),
     );
   }
-  if (data.phase === 'launch' && !stale) {
-    text('msg', profile ? 'Il telefono è in una posizione diversa da quella calibrata.' : '');
-    return;
-  }
   if (phase !== 'live') return;
   reading(data);
   let message = '';
-  if (data.tilted) message = 'Inclinazione cambiata. Ricalibra a veicolo fermo.';
-  else if (data.mismatch)
-    message = 'Telefono ruotato nel supporto: uso la partenza come riferimento.';
-  else if (!speedEnabled()) message = 'Senza GPS: accelerazioni e soste, niente velocità.';
+  if (!speedEnabled()) message = 'Senza GPS: accelerazioni, soste e verso, niente velocità.';
   else if (gpsDenied)
     message = 'Posizione non disponibile. Consenti la posizione per vedere la velocità.';
   else if (data.gps === 'missing' && data.state !== 'stop')
@@ -488,7 +392,7 @@ function update() {
 }
 
 async function start(mode = 'drive') {
-  const button = mode === 'drive' ? $('go') : mode === 'calib' ? $('calib') : $('check');
+  const button = mode === 'drive' ? $('go') : $('check');
   button.disabled = true;
   try {
     if (!window.isSecureContext || !window.DeviceMotionEvent) {
@@ -506,11 +410,9 @@ async function start(mode = 'drive') {
     const current = { mode, started: clock(), gps: speedEnabled() };
     session = current;
     lastMotion = clock();
-    if (mode === 'drive') calibrate();
-    else if (mode === 'calib') {
-      calibration = createCalibration();
-      showPhase('calib');
-      progress(0);
+    if (mode === 'drive') {
+      log = [];
+      calibrate();
     } else {
       checkup = createCheckup();
       showPhase('check');
@@ -553,7 +455,7 @@ function finishSensors() {
   if (geoId !== undefined) navigator.geolocation.clearWatch(geoId);
   geoId = undefined;
   lock?.release().catch(() => {});
-  lock = detector = calibration = checkup = undefined;
+  lock = engine = checkup = undefined;
 }
 
 function stop() {
@@ -566,22 +468,17 @@ function stop() {
 $('info').onclick = () => $('diagnostics').showModal();
 $('dots').onchange = schedule;
 $('go').onclick = () => start('drive');
-$('calib').onclick = () => start('calib');
 $('check').onclick = () => start('check');
 $('stop').onclick = stop;
 $('recal').onclick = calibrate;
 $('again').onclick = () => {
-  const mode = report?.again;
   stop();
-  start(mode);
+  start('check');
 };
-$('next').onclick = () => {
-  const go = report?.next === 'Inizia';
-  stop();
-  if (go) start('drive');
-};
+$('next').onclick = stop;
+$('save').onclick = saveLog;
 $('flip').onclick = () => {
-  detector.flip();
+  engine.flip();
   schedule();
 };
 document.addEventListener('visibilitychange', () => {

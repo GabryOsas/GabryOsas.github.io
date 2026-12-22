@@ -246,7 +246,6 @@ label {
   letter-spacing: -0.02em;
 }
 #tools,
-#extras,
 #after {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -269,6 +268,7 @@ label {
   font-weight: 590;
 }
 #extras button {
+  width: 100%;
   min-height: 50px;
   font-size: 16px;
   font-weight: 500;
@@ -386,6 +386,18 @@ dialog form {
 dialog p {
   margin: 12px 0;
   line-height: 1.45;
+}
+#save {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 16px;
+  border-radius: var(--radius);
+  background: var(--button);
+}
+dialog .note {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--muted);
 }
 h2 {
   font-size: 22px;

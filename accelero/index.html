@@ -13,7 +13,7 @@
       content="Accelerazione e frenata a schermo intero. Velocità GPS facoltativa."
     />
     <title>Accelero o no?</title>
-    <link rel="stylesheet" href="style.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=4" />
   </head>
   <body>
     <main>
@@ -52,8 +52,8 @@
           <div id="readout">
             <h1 id="label" role="status">Accelero o no?</h1>
             <p id="sub">
-              Da passeggero, fissa il telefono al supporto. Premi Inizia a veicolo fermo e attendi 1
-              secondo.
+              Da passeggero, metti il telefono nel supporto con lo schermo verso di te. Premi Inizia a
+              veicolo fermo e attendi 1 secondo.
             </p>
             <div id="measurements">
               <div id="value" hidden><span id="acceleration"></span><small>m/s²</small></div>
@@ -75,7 +75,6 @@
             /></label>
             <button id="go">Inizia</button>
             <div id="extras">
-              <button id="calib">Calibrazione</button>
               <button id="check">Verifica sensori</button>
             </div>
             <div id="after" hidden>
@@ -162,10 +161,15 @@
         della svolta.
       </p>
       <p>
-        Soste e retromarcia si riconoscono dai sensori. Senza calibrazione guidata, se parti in
-        retromarcia premi Inverti. Il simbolo ≈ indica una velocità stimata.
+        Avanti è la direzione in cui guarda il retro del telefono. Se viaggi di spalle premi Inverti.
+        Il simbolo ≈ indica una velocità stimata.
+      </p>
+      <button id="save" disabled>Salva i dati di questo viaggio</button>
+      <p class="note">
+        Un file con accelerazioni, rotazioni e velocità, utile se una misura è sbagliata. La posizione
+        non viene salvata.
       </p>
     </dialog>
-    <script type="module" src="app.mjs?v=3"></script>
+    <script type="module" src="app.mjs?v=4"></script>
   </body>
 </html>
