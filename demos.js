@@ -79,6 +79,7 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const wide = matchMedia("(min-width: 901px)");
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  const named = n => window.EXTRA_NAMES?.[n]?.() ?? NAMES[n];
   const NAMES = { gmdi: "GMDIDevelopment", wifora: "Wifora", accelero: "Accelero o no?", tombola: "Tombola 5AIN", undercover: "Undercover" };
 
   // The shared clock lives in sky.js; this copy is only for a page without it.
@@ -109,7 +110,7 @@
   let cur = null, swap = 0;
 
   function label() {
-    tries.forEach(b => { const on = cur?.btn === b; b.textContent = t(on ? "close" : b.dataset.label || "try"); b.setAttribute("aria-expanded", on); });
+    tries.forEach(b => { const on = cur?.btn === b; if (!b.dataset.own) b.textContent = t(on ? "close" : b.dataset.label || "try"); b.setAttribute("aria-expanded", on); });
     shut.textContent = t("close");
   }
 
@@ -173,8 +174,8 @@
     cur = { name, btn, demo: d };
     label();
     const show = () => {
-      title.textContent = NAMES[name];
-      note.textContent = t(d.api.note);
+      title.textContent = named(name);
+      note.textContent = d.api.noteText?.() ?? t(d.api.note);
       slot.replaceChildren(d.fit);
       fitNow();
       d.api.start();
@@ -216,7 +217,7 @@
   addEventListener("keydown", e => { if (e.key === "Escape" && cur) close(); });
   document.addEventListener("langchange", () => {
     label();
-    if (cur) note.textContent = t(cur.demo.api.note);
+    if (cur) { title.textContent = named(cur.name); note.textContent = cur.demo.api.noteText?.() ?? t(cur.demo.api.note); }
     Object.values(cache).forEach(d => d.api.relabel?.());
   });
   label();
@@ -1038,5 +1039,5 @@
     return { note: "gNote", fluid: true, start() {}, stop() { show(at); }, relabel: words };      // closing also stops the video
   }
 
-  const DEMOS = { gmdi, wifora, accelero, tombola, undercover };
+  const DEMOS = { ...window.EXTRA_DEMOS, gmdi, wifora, accelero, tombola, undercover };
 })();

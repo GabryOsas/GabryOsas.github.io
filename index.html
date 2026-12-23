@@ -25,11 +25,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <link rel="stylesheet" href="demos.css?v=8">
-  <script defer src="sky.js?v=3"></script>
-  <script defer src="script.js?v=6"></script>
-  <script defer src="demos.js?v=8"></script>
+  <link rel="stylesheet" href="extra.css?v=1">
+  <script defer src="sky.js?v=4"></script>
+  <script defer src="script.js?v=7"></script>
+  <script defer src="extra.js?v=1"></script>
+  <script defer src="demos.js?v=9"></script>
 </head>
 <body>
   <div class="sky" id="sky" aria-hidden="true"></div>
@@ -79,38 +81,44 @@
           </li>
           <li>
             <h3>Wifora</h3>
-            <p data-i18n="wifora">Porta l'audio del PC Windows su telefoni e tablet tramite Wi-Fi, senza installare app. La versione 2.0, riscritta da zero, ricostruisce i pacchetti che il Wi-Fi perde. È open source.</p>
+            <p data-i18n="wifora">Porta l'audio del PC su telefoni e tablet tramite Wi-Fi, senza installare app. Open source.</p>
             <p class="links"><a href="https://gabryosas.github.io/Wifora/" target="_blank" rel="noopener" data-i18n="site">Sito</a> <a href="https://github.com/GabryOsas/Wifora" target="_blank" rel="noopener" data-i18n="source">Codice</a> <button class="try" type="button" data-demo="wifora" aria-expanded="false" aria-controls="stage">Prova</button></p>
           </li>
           <li>
+            <h3 data-i18n="hNn">Rete neurale</h3>
+            <p data-i18n="nn">Disegna una cifra e guarda i neuroni accendersi mentre la riconoscono.</p>
+            <p class="links"><button class="try" type="button" data-demo="rete" aria-expanded="false" aria-controls="stage">Prova</button></p>
+          </li>
+          <li>
             <h3>Accelero o no?</h3>
-            <p data-i18n="accelero">Mostra accelerazioni, frenate e velocità GPS sul telefono. I pallini ai bordi seguono le curve e il verso di marcia.</p>
+            <p data-i18n="accelero">Accelerazioni, frenate, curve e velocità GPS sul telefono.</p>
             <p class="links"><a href="accelero/" target="_blank" rel="noopener" data-i18n="open">Apri</a> <button class="try" type="button" data-demo="accelero" aria-expanded="false" aria-controls="stage">Prova</button></p>
           </li>
           <li>
             <h3>Tombola 5AIN</h3>
-            <p data-i18n="tombola">Tombola di Natale per la mia classe, fatta in gruppo: i numeri escono sulla LIM e ognuno gioca con la sua cartella sul telefono. Io ho curato il design. Il codice non è pubblico.</p>
+            <p data-i18n="tombola">La tombola di Natale della mia classe, tra LIM e telefoni. Ho curato il design.</p>
             <p class="links"><button class="try" type="button" data-demo="tombola" aria-expanded="false" aria-controls="stage">Prova</button></p>
           </li>
-          <li>
+          <li class="rest">
+            <h3>Undercover</h3>
+            <p data-i18n="undercover">Gioco di parole per gruppi: qualcuno ha una parola diversa e va scoperto.</p>
+            <p class="links"><button class="try" type="button" data-demo="undercover" aria-expanded="false" aria-controls="stage">Prova</button></p>
+          </li>
+          <li class="rest">
             <h3><span class="shapeshift" role="img" aria-label="Scryvia"><span id="scryvia-name" aria-hidden="true">Scryvia</span></span></h3>
             <p data-i18n="scryvia">In sviluppo. Ne parlerò quando sarà pronto.</p>
           </li>
-          <li>
-            <h3>Undercover</h3>
-            <p data-i18n="undercover">Gioco di parole per gruppi, con un solo telefono da passarsi: qualcuno ha una parola diversa e va scoperto. Non è disponibile al pubblico.</p>
-            <p class="links"><button class="try" type="button" data-demo="undercover" aria-expanded="false" aria-controls="stage">Prova</button></p>
-          </li>
-          <li>
+          <li class="rest">
             <h3>Quiz Patente</h3>
-            <p data-i18n="quiz">App che ho fatto per prepararmi all'esame di teoria della patente B, che ora ho. Ha un percorso di studio guidato ed è per uso personale.</p>
+            <p data-i18n="quiz">App personale con cui ho preparato la teoria della patente B, che ora ho.</p>
           </li>
-          <li>
+          <li class="rest">
             <h3>Capolavoro</h3>
-            <p data-i18n="capolavoro">Progetto scolastico in Java: un'app ispirata a Duolingo per studiare educazione civica.</p>
+            <p data-i18n="capolavoro">Un'app in Java ispirata a Duolingo per studiare educazione civica.</p>
             <p class="links"><a href="https://github.com/GabryOsas/Capolavoro-Project" target="_blank" rel="noopener" data-i18n="source">Codice</a></p>
           </li>
         </ul>
+        <button class="more" id="more" type="button" aria-expanded="false" aria-controls="panel-projects">Altri 4 progetti</button>
       </section>
 
       <section id="panel-path" role="tabpanel" aria-labelledby="tab-path" hidden>
@@ -118,7 +126,7 @@
           <li>
             <h3>GMDIDevelopment</h3>
             <p class="when" data-i18n="wGmdi">da agosto 2022</p>
-            <p data-i18n="vGmdi">Fondatore e sviluppatore. Sviluppo plugin in Java per server Minecraft roleplay e seguo ogni lavoro dall'idea alla consegna. Finora ne ho consegnati oltre 15.</p>
+            <p data-i18n="vGmdi">Fondatore e sviluppatore. Seguo ogni plugin in Java dall'idea alla consegna: finora oltre 15.</p>
           </li>
           <li>
             <h3>IIS Mazzone, Roccella Ionica</h3>
@@ -128,12 +136,12 @@
           <li>
             <h3 data-i18n="hErasmus">Erasmus a Lloret de Mar, Spagna</h3>
             <p class="when" data-i18n="wErasmus">novembre 2025</p>
-            <p data-i18n="vErasmus">Due settimane per conoscere da vicino la cultura spagnola. Abbiamo creato pubblicità dei luoghi più importanti del comune, l'abbiamo scoperto con una caccia al tesoro e visitato Girona e Tossa de Mar.</p>
+            <p data-i18n="vErasmus">Due settimane per conoscere la cultura spagnola, tra pubblicità dei luoghi di Lloret, una caccia al tesoro e le visite a Girona e Tossa de Mar.</p>
           </li>
           <li>
             <h3 data-i18n="hPcto">Tirocinio in FENLES, Spagna</h3>
             <p class="when" data-i18n="wPcto">gennaio 2025</p>
-            <p data-i18n="vPcto">Due settimane di PCTO nell'azienda che sviluppa FENLES, app per scoprire eventi e ristoranti. Ho realizzato in Flutter l'interfaccia dei filtri del sito, cercato e pubblicato nuovi eventi e collaborato alle grafiche promozionali e al volantinaggio a Barcellona.</p>
+            <p data-i18n="vPcto">Due settimane di PCTO. Ho realizzato in Flutter l'interfaccia dei filtri del sito, pubblicato eventi e collaborato alle grafiche promozionali.</p>
           </li>
           <li>
             <h3>Cambridge B1 Preliminary</h3>
@@ -145,7 +153,7 @@
     </div>
   </main>
 
-  <footer>© <span id="year">2026</span> Gabriele Muià. <span class="credit"><span data-i18n="galaxy">Via Lattea</span>: <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">ESO/S. Brunier</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span data-i18n="adapted">rielaborata</span></span></footer>
+  <footer>© <span id="year">2026</span> Gabriele Muià. <button id="notebook" class="try" type="button" data-demo="cielo" data-own="1" aria-expanded="false" aria-controls="stage"></button> <span class="credit"><span data-i18n="galaxy">Via Lattea</span>: <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">ESO/S. Brunier</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span data-i18n="adapted">rielaborata</span></span></footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

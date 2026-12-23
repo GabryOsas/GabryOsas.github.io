@@ -1,0 +1,27 @@
+/* the path as Cassiopeia */
+#panel-path .list { position: relative; padding-left: 72px; }
+.cas { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.cas-line { stroke: #b9c8ee; stroke-opacity: .7; stroke-width: 1; }
+.cas-star circle { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.cas-star.lit circle { transform: scale(1.6); }
+.cas-note { margin: 28px 0 0 72px; color: var(--quiet); font-size: 15px; }
+@media (max-width: 520px) { #panel-path .list { padding-left: 54px; } .cas-note { margin-left: 54px; } }
+/* the sky notebook */
+#notebook { text-decoration: underline; text-decoration-color: var(--quiet); text-decoration-thickness: 1px; text-underline-offset: 4px; margin-left: 12px; }
+#notebook:hover { color: var(--text); }
+.tk { display: grid; gap: 14px; }
+.tk li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 16px; }
+.tk h3 { color: var(--quiet); font-size: 17px; font-weight: 400; }
+.tk .ok h3 { color: var(--text); font-weight: 600; }
+.tk p { flex: 0 0 100%; font-size: 15px; line-height: 1.45; text-wrap: pretty; }
+.tk span { color: var(--quiet); font-size: 15px; }
+.tk button, .nn-clear { color: var(--text); font-size: 15px; text-decoration: underline; text-decoration-color: var(--quiet); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.tk button:hover, .nn-clear:hover { text-decoration-color: currentColor; }
+/* the neural network */
+.nn canvas { display: block; width: 100%; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.nn { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+.nn-says { color: var(--text); font-size: 19px; }
+.nn-clear { min-height: 40px; font-size: 16px; }
+.nn-clear:disabled { visibility: hidden; }
+@media (min-width: 1200px) { #panel-path .list { margin-left: -26px; } .cas-note { margin-left: 46px; } }
+@media (max-width: 520px) { #notebook { display: block; margin: 4px 0; } }

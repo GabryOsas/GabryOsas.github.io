@@ -11,29 +11,33 @@
       title: "Gabriele Muià (GabryOsas), sviluppatore Java e studente di Informatica",
       description: "Gabriele Muià, in rete GabryOsas: sviluppatore Java, fondatore di GMDIDevelopment e studente di Informatica a Roccella Ionica. Progetti da provare, percorso e contatti.",
       projects: "Progetti",
+      nn: "Disegna una cifra e guarda i neuroni accendersi mentre la riconoscono.",
+      hNn: "Rete neurale",
+      more: "Altri 4 progetti",
+      less: "Mostra meno",
       path: "Percorso",
       site: "Sito",
       source: "Codice",
       channel: "Canale Telegram",
       gmdi: "Il mio studio: plugin, modelli 3D e texture per server Minecraft roleplay.",
-      wifora: "Porta l'audio del PC Windows su telefoni e tablet tramite Wi-Fi, senza installare app. La versione 2.0, riscritta da zero, ricostruisce i pacchetti che il Wi-Fi perde. È open source.",
-      accelero: "Mostra accelerazioni, frenate e velocità GPS sul telefono. I pallini ai bordi seguono le curve e il verso di marcia.",
+      wifora: "Porta l'audio del PC su telefoni e tablet tramite Wi-Fi, senza installare app. Open source.",
+      accelero: "Accelerazioni, frenate, curve e velocità GPS sul telefono.",
       open: "Apri",
       scryvia: "In sviluppo. Ne parlerò quando sarà pronto.",
-      undercover: "Gioco di parole per gruppi, con un solo telefono da passarsi: qualcuno ha una parola diversa e va scoperto. Non è disponibile al pubblico.",
-      quiz: "App che ho fatto per prepararmi all'esame di teoria della patente B, che ora ho. Ha un percorso di studio guidato ed è per uso personale.",
-      capolavoro: "Progetto scolastico in Java: un'app ispirata a Duolingo per studiare educazione civica.",
-      tombola: "Tombola di Natale per la mia classe, fatta in gruppo: i numeri escono sulla LIM e ognuno gioca con la sua cartella sul telefono. Io ho curato il design. Il codice non è pubblico.",
+      undercover: "Gioco di parole per gruppi: qualcuno ha una parola diversa e va scoperto.",
+      quiz: "App personale con cui ho preparato la teoria della patente B, che ora ho.",
+      capolavoro: "Un'app in Java ispirata a Duolingo per studiare educazione civica.",
+      tombola: "La tombola di Natale della mia classe, tra LIM e telefoni. Ho curato il design.",
       wGmdi: "da agosto 2022",
-      vGmdi: "Fondatore e sviluppatore. Sviluppo plugin in Java per server Minecraft roleplay e seguo ogni lavoro dall'idea alla consegna. Finora ne ho consegnati oltre 15.",
+      vGmdi: "Fondatore e sviluppatore. Seguo ogni plugin in Java dall'idea alla consegna: finora oltre 15.",
       wSchool: "settembre 2022 – luglio 2027",
       vSchool: "Diploma in Informatica e Telecomunicazioni. Sono al quinto anno.",
       hErasmus: "Erasmus a Lloret de Mar, Spagna",
       wErasmus: "novembre 2025",
-      vErasmus: "Due settimane per conoscere da vicino la cultura spagnola. Abbiamo creato pubblicità dei luoghi più importanti del comune, l'abbiamo scoperto con una caccia al tesoro e visitato Girona e Tossa de Mar.",
+      vErasmus: "Due settimane per conoscere la cultura spagnola, tra pubblicità dei luoghi di Lloret, una caccia al tesoro e le visite a Girona e Tossa de Mar.",
       hPcto: "Tirocinio in FENLES, Spagna",
       wPcto: "gennaio 2025",
-      vPcto: "Due settimane di PCTO nell'azienda che sviluppa FENLES, app per scoprire eventi e ristoranti. Ho realizzato in Flutter l'interfaccia dei filtri del sito, cercato e pubblicato nuovi eventi e collaborato alle grafiche promozionali e al volantinaggio a Barcellona.",
+      vPcto: "Due settimane di PCTO. Ho realizzato in Flutter l'interfaccia dei filtri del sito, pubblicato eventi e collaborato alle grafiche promozionali.",
       wEnglish: "giugno 2024",
       vEnglish: "Certificazione di inglese. Sto preparando il B2 First.",
       galaxy: "Via Lattea",
@@ -51,29 +55,33 @@
       title: "Gabriele Muià (GabryOsas), Java developer and computer science student",
       description: "Gabriele Muià, known online as GabryOsas: Java developer, founder of GMDIDevelopment and computer science student in Roccella Ionica, Italy. Projects to try, background and contacts.",
       projects: "Projects",
+      nn: "Draw a digit and watch the neurons light up as they recognise it.",
+      hNn: "Neural network",
+      more: "4 more projects",
+      less: "Show less",
       path: "Background",
       site: "Website",
       source: "Source code",
       channel: "Telegram channel",
       gmdi: "My studio: plugins, 3D models and textures for Minecraft roleplay servers.",
-      wifora: "Plays your Windows PC's audio on phones and tablets over Wi-Fi, with no app to install. Version 2.0, rewritten from scratch, rebuilds the packets the Wi-Fi loses. It's open source.",
-      accelero: "Shows acceleration, braking and GPS speed on your phone. Dots along the edges follow turns and indicate forward or reverse motion.",
+      wifora: "Plays your PC's audio on phones and tablets over Wi-Fi, with no app to install. Open source.",
+      accelero: "Acceleration, braking, turns and GPS speed on your phone.",
       open: "Open",
       scryvia: "In development. I'll talk about it when it's ready.",
-      undercover: "A word game for groups, played by passing a single phone around: someone has a different word and has to be found out. It isn't publicly available.",
-      quiz: "An app I made to prepare for the Italian driving theory test; I now have my licence. It has a guided study path and is for personal use.",
-      capolavoro: "A school project in Java: a Duolingo-inspired app for studying civic education.",
-      tombola: "A Christmas tombola (Italian bingo) for my class, made as a team: numbers are drawn on the classroom whiteboard and everyone plays their own card on their phone. I did the design. The code isn't public.",
+      undercover: "A word game for groups: someone has a different word and has to be found out.",
+      quiz: "A personal app I used to prepare for the driving theory test; I now have my licence.",
+      capolavoro: "A Java app inspired by Duolingo for studying civic education.",
+      tombola: "My class's Christmas bingo, across whiteboard and phones. I did the design.",
       wGmdi: "since August 2022",
-      vGmdi: "Founder and developer. I build Java plugins for Minecraft roleplay servers and follow each job from idea to delivery. I've delivered more than 15 so far.",
+      vGmdi: "Founder and developer. I follow every Java plugin from idea to delivery: more than 15 so far.",
       wSchool: "September 2022 – July 2027",
       vSchool: "Diploma in Computer Science and Telecommunications. I'm in my final year.",
       hErasmus: "Erasmus in Lloret de Mar, Spain",
       wErasmus: "November 2025",
-      vErasmus: "Two weeks getting to know Spanish culture up close. We made adverts for the town's main sights, explored it with a treasure hunt and visited Girona and Tossa de Mar.",
+      vErasmus: "Two weeks getting to know Spanish culture: adverts for Lloret's sights, a treasure hunt, and visits to Girona and Tossa de Mar.",
       hPcto: "Internship at FENLES, Spain",
       wPcto: "January 2025",
-      vPcto: "A two-week school internship at the company behind FENLES, an app for discovering events and restaurants. I built the website's filter interface in Flutter, found and published new events, and helped with promotional graphics and handing out flyers in Barcelona.",
+      vPcto: "A two-week school internship. I built the website's filter interface in Flutter, published events and helped with promotional graphics.",
       wEnglish: "June 2024",
       vEnglish: "English certificate. I'm now preparing for B2 First.",
       galaxy: "Milky Way",
@@ -111,6 +119,7 @@
     $("#year").textContent = new Date().getFullYear();
     age.title = t.ageHint;
     setAge(unit, false);
+    showRest(more.getAttribute("aria-expanded") === "true");
     document.dispatchEvent(new Event("langchange"));
   }
 
@@ -154,6 +163,16 @@
       if (d) choose(tabs[(i + d + tabs.length) % tabs.length], true);
     });
   });
+
+  /* ---------- the projects list: five first, the others on request ---------- */
+
+  const more = $("#more"), rest = [...document.querySelectorAll("#panel-projects .rest")];
+  function showRest(on) {
+    rest.forEach(li => { li.hidden = !on; });
+    more.setAttribute("aria-expanded", on);
+    more.textContent = T[lang][on ? "less" : "more"];
+  }
+  more.addEventListener("click", () => showRest(more.getAttribute("aria-expanded") !== "true"));
 
   /* ---------- age: every click says it in another unit ---------- */
 

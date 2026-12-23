@@ -927,7 +927,7 @@ window.pageClock = (() => {
 
   function start(name) {
     event = EVENTS[name]();
-    if (event) lastEvent = name;
+    if (event) { lastEvent = name; document.dispatchEvent(new CustomEvent("sight", { detail: name })); }   // for the notebook in extra.js
   }
 
   // Shuffle bag: every sight comes up once before any of them repeats.
@@ -944,7 +944,7 @@ window.pageClock = (() => {
     drawRemnants(dt);
 
     if (event) {
-      if (!event(dt)) { event = null; nextEvent = now + R(12, 35); }
+      if (!event(dt)) { event = null; document.dispatchEvent(new Event("sightend")); nextEvent = now + R(12, 35); }
     } else if (now > nextEvent && !meteors.length) {
       start(nextSight());
       if (!event) nextEvent = now + 1;                              // no free place for that one: try another
@@ -968,5 +968,6 @@ window.pageClock = (() => {
   const asked = new URLSearchParams(location.search).get("cielo");
   if (Object.hasOwn(EVENTS, asked || "")) { nextEvent = 0.5; bag = [asked]; }
 
+  window.sky = { show(name) { start(name); if (!event) { nextEvent = now + 4; document.dispatchEvent(new Event("sightend")); } return !!event; } };
   window.pageClock.add(step);
 })();

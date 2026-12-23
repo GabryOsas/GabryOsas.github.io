@@ -163,12 +163,25 @@ h3 { color: var(--text); font-size: 18px; font-weight: 600; line-height: 1.4; }
 .links a:hover { text-decoration-color: currentColor; }
 
 @media (min-width: 901px) {
-  .list { gap: 20px; }
+  .list { gap: 24px; }
   .list li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 18px; }
   .list p { flex: 0 0 100%; order: 1; }
   .list .when { flex: none; order: 0; }
   .list .links { flex: none; order: 0; gap: 18px; margin: 0; }
 }
+
+/* the other projects */
+.more {
+  min-height: 44px;
+  margin-top: 18px;
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--quiet);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.more:hover { text-decoration-color: currentColor; }
+.list li[hidden] { display: none; }
 
 /* Scryvia: the name keeps changing its handwriting */
 .shapeshift span {
