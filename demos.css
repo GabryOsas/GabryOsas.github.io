@@ -492,6 +492,27 @@ button.uc-seat:disabled { cursor: default; }
 .uc-result b { display: block; font: 800 20px/1.1 var(--display); font-stretch: 88%; }
 .uc-result span { color: var(--fg-2); font-size: 12px; }
 
+/* ---------- GMDIDevelopment ---------- */
+
+.demo-fit.fluid { width: 100%; max-width: 460px; }
+.fluid .demo-stage { position: static; transform: none; text-shadow: inherit; }
+/* The opacity makes Chrome blend the playing video with the moving sky: without it a black strip shows above the video. */
+.gm-screen { aspect-ratio: 16 / 9; opacity: .999; will-change: opacity; isolation: isolate; }
+.gm-screen iframe { border-radius: 10px; opacity: .999; }
+.gm-screen button, .gm-screen iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; }
+.gm-screen button:focus-visible { outline-offset: -4px; border-radius: 10px; }
+.gm-screen img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.gm-screen svg { position: absolute; left: 14px; bottom: 14px; width: 48px; height: 48px; transition: transform .2s; }
+.gm-screen circle { fill: rgb(7 10 18 / .78); }
+.gm-screen path { fill: var(--text); }
+.gm-screen button:hover svg { transform: scale(1.08); }
+.gm-names { display: flex; justify-content: space-between; margin-top: 14px; max-width: 400px; }
+.gm-names button { min-height: 40px; color: var(--quiet); font-size: clamp(14px, 4.2vw, 17px); font-weight: 600; transition: color .15s; }
+.gm-names button:hover, .gm-names button[aria-pressed="true"] { color: var(--text); }
+.gm-text { min-height: 72px; margin-top: 4px; font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.gm-more { display: inline-block; margin-top: 8px; color: var(--text); text-decoration-color: var(--quiet); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.gm-more:hover { text-decoration-color: currentColor; }
+
 @media (prefers-reduced-motion: reduce) {
   .stage, .stage.on, .me, .staging .me { transform: none; }
   .demo-stage *, .demo-stage *::before, .demo-stage *::after { animation: none !important; }

@@ -8,6 +8,8 @@
       study: "Frequento il quinto anno di Informatica e Telecomunicazioni all'IIS Mazzone di Roccella Ionica.",
       bio: "Programmo in Java da quando ho iniziato a sviluppare plugin per Minecraft, attività che oggi porto avanti con GMDIDevelopment. Al momento approfondisco il machine learning, in particolare reti neurali e modelli linguistici.",
       next: "Dopo il diploma intendo proseguire con Ingegneria Informatica. Mi interessano anche la matematica, la chimica, l'astronomia e il volo.",
+      title: "Gabriele Muià (GabryOsas), sviluppatore Java e studente di Informatica",
+      description: "Gabriele Muià, in rete GabryOsas: sviluppatore Java, fondatore di GMDIDevelopment e studente di Informatica a Roccella Ionica. Progetti da provare, percorso e contatti.",
       projects: "Progetti",
       path: "Percorso",
       site: "Sito",
@@ -34,9 +36,6 @@
       vPcto: "Due settimane di PCTO nell'azienda che sviluppa FENLES, app per scoprire eventi e ristoranti. Ho realizzato in Flutter l'interfaccia dei filtri del sito, cercato e pubblicato nuovi eventi e collaborato alle grafiche promozionali e al volantinaggio a Barcellona.",
       wEnglish: "giugno 2024",
       vEnglish: "Certificazione di inglese. Sto preparando il B2 First.",
-      hContests: "Olimpiadi di Matematica e di Astronomia",
-      vContests: "Partecipato, mai passato il turno. Pura sfortuna, ovviamente.",
-      cv: "CV in arrivo, Europass permettendo.",
       galaxy: "Via Lattea",
       adapted: "rielaborata",
       copied: "Username Discord copiato: GabryOsas",
@@ -49,6 +48,8 @@
       study: "I'm in my final year of Computer Science and Telecommunications at IIS Mazzone in Roccella Ionica, Italy.",
       bio: "I have been programming in Java since I started developing Minecraft plugins, which I now do as GMDIDevelopment. I'm currently studying machine learning, with a focus on neural networks and language models.",
       next: "After school I plan to study Computer Engineering. I'm also interested in maths, chemistry, astronomy and aviation.",
+      title: "Gabriele Muià (GabryOsas), Java developer and computer science student",
+      description: "Gabriele Muià, known online as GabryOsas: Java developer, founder of GMDIDevelopment and computer science student in Roccella Ionica, Italy. Projects to try, background and contacts.",
       projects: "Projects",
       path: "Background",
       site: "Website",
@@ -75,9 +76,6 @@
       vPcto: "A two-week school internship at the company behind FENLES, an app for discovering events and restaurants. I built the website's filter interface in Flutter, found and published new events, and helped with promotional graphics and handing out flyers in Barcelona.",
       wEnglish: "June 2024",
       vEnglish: "English certificate. I'm now preparing for B2 First.",
-      hContests: "Maths and Astronomy Olympiads",
-      vContests: "Took part, never made it past the first round. Pure bad luck, obviously.",
-      cv: "CV coming soon, if Europass cooperates.",
       galaxy: "Milky Way",
       adapted: "adapted",
       copied: "Discord username copied: GabryOsas",
@@ -103,6 +101,8 @@
   function render() {
     const t = T[lang];
     document.documentElement.lang = lang;
+    document.title = t.title;
+    $('meta[name="description"]').content = t.description;
     document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t[el.dataset.i18n]; });
     $(".tabs").setAttribute("aria-label", t.tabsAria);
     const lb = $("#lang");
@@ -132,11 +132,26 @@
     });
     if (focus) tab.focus();
   }
+
+  // Each tab has its own address (#progetti, #percorso), so it can be sent to someone and survives a reload.
+  const HASH = { "tab-projects": "#progetti", "tab-path": "#percorso" };
+  function choose(tab, focus) {
+    selectTab(tab, focus);
+    history.replaceState(null, "", HASH[tab.id]);
+  }
+  function fromAddress() {
+    const tab = tabs.find(t => HASH[t.id] === location.hash);
+    if (!tab) return;
+    selectTab(tab);
+    const box = tab.parentElement;
+    if (box.getBoundingClientRect().top > innerHeight * 0.5) scrollTo(0, box.getBoundingClientRect().top + scrollY - 24);   // on a phone the tabs are below
+  }
+  addEventListener("hashchange", fromAddress);
   tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => selectTab(tab));
+    tab.addEventListener("click", () => choose(tab));
     tab.addEventListener("keydown", e => {
       const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-      if (d) selectTab(tabs[(i + d + tabs.length) % tabs.length], true);
+      if (d) choose(tabs[(i + d + tabs.length) % tabs.length], true);
     });
   });
 
@@ -351,4 +366,5 @@
   }
 
   render();
+  fromAddress();
 })();

@@ -4,7 +4,12 @@
 (() => {
   const S = {
     it: {
-      try: "Prova", close: "Chiudi",
+      try: "Prova", watch: "Video", close: "Chiudi",
+      gNote: "Tre plugin sviluppati da me, ripresi in gioco. Il video arriva da YouTube solo quando lo fai partire.",
+      gPlay: n => `Guarda il video di ${n}`, gMore: "Scheda completa",
+      gShelf: "Scaffali da cui si compra direttamente in gioco. Guardi un oggetto e accanto al mirino compaiono nome e prezzo; clicchi e scegli quanti prenderne.",
+      gClaw: "Una claw machine a cui si gioca davvero. Paghi, il braccio scende, afferra una capsula e la porta allo scivolo. Ogni premio ha la sua probabilità.",
+      gStream: "Dirette dentro il server. Piazzi una telecamera, vai in live e gli altri guardano quello che inquadri, anche dalle TV in gioco.",
       wNote: "Premi Avvia sul PC, poi Inquadra sul telefono: l'audio del PC arriva via Wi-Fi nel browser, senza installare niente. Quando il Wi-Fi perde dei pacchetti, Wifora li ricostruisce prima che si sentano.",
       wOff: "Pronto", wOffDetail: "I telefoni collegati sentiranno quello che suona sul PC.", wOn: "In onda", wNone: "Nessun telefono collegato", wOne: "Su 1 telefono",
       wStart: "Avvia", wStop: "Ferma", wModeAuto: "Automatica", wModeVideo: "Film e giochi", wModeWeak: "Wi-Fi debole",
@@ -34,7 +39,12 @@
       uCiv: "Civile", uUnd: "Undercover", uMiss: "Era un Civile", uMissSub: (n, w) => `L'Undercover era ${n}, con «${w}».`, uAgain: "Rigioca",
     },
     en: {
-      try: "Try it", close: "Close",
+      try: "Try it", watch: "Videos", close: "Close",
+      gNote: "Three plugins I developed, filmed in game. The video loads from YouTube only when you play it.",
+      gPlay: n => `Watch the ${n} video`, gMore: "Full details",
+      gShelf: "Shop shelves you buy from in game. Look at an item and its name and price appear next to the crosshair; click and choose how many you want.",
+      gClaw: "A claw machine you actually play. Pay, and the arm drops, grabs a capsule and carries it to the chute. Each prize has its own chance.",
+      gStream: "Live streams inside the server. Place a camera, go live and the others watch what it films, even on in-game TVs.",
       wNote: "Press Start on the PC, then Scan on the phone: the PC's audio travels over Wi-Fi into the browser, with nothing to install. When the Wi-Fi drops packets, Wifora rebuilds them before you can hear it.",
       wOff: "Ready", wOffDetail: "Connected phones will hear whatever plays on this PC.", wOn: "On air", wNone: "No phone connected", wOne: "On 1 phone",
       wStart: "Start", wStop: "Stop", wModeAuto: "Automatic", wModeVideo: "Films and games", wModeWeak: "Weak Wi-Fi",
@@ -69,7 +79,7 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const wide = matchMedia("(min-width: 901px)");
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const NAMES = { wifora: "Wifora", accelero: "Accelero o no?", tombola: "Tombola 5AIN", undercover: "Undercover" };
+  const NAMES = { gmdi: "GMDIDevelopment", wifora: "Wifora", accelero: "Accelero o no?", tombola: "Tombola 5AIN", undercover: "Undercover" };
 
   // The shared clock lives in sky.js; this copy is only for a page without it.
   const clock = window.pageClock || (() => {
@@ -99,7 +109,7 @@
   let cur = null, swap = 0;
 
   function label() {
-    tries.forEach(b => { const on = cur?.btn === b; b.textContent = t(on ? "close" : "try"); b.setAttribute("aria-expanded", on); });
+    tries.forEach(b => { const on = cur?.btn === b; b.textContent = t(on ? "close" : b.dataset.label || "try"); b.setAttribute("aria-expanded", on); });
     shut.textContent = t("close");
   }
 
@@ -113,6 +123,7 @@
     fit.append(box);
     d = cache[name] = { name, fit, box, narrow, W: narrow ? 340 : 440 };
     d.api = DEMOS[name](box, narrow);
+    if (d.api.fluid) fit.classList.add("fluid");
     sizes.observe(box);
     return d;
   }
@@ -127,7 +138,9 @@
       slot.replaceChildren(cur.demo.fit);
       cur.demo.api.start();
     }
-    const d = cur.demo, h = d.box.offsetHeight;
+    const d = cur.demo;
+    if (d.api.fluid) return;                                    // laid out by CSS, never scaled
+    const h = d.box.offsetHeight;
     let s = room / d.W;
     if (wide.matches) {                                         // beside the list it must also fit the window's height
       const top = parseFloat(getComputedStyle(stage).top) || 0;
@@ -981,5 +994,49 @@
     return { note: "uNote", start() {}, stop() {}, relabel: render };
   }
 
-  const DEMOS = { wifora, accelero, tombola, undercover };
+  /* ---------- GMDIDevelopment: the plugins, filmed in game ---------- */
+
+  function gmdi(root) {
+    const PLUGINS = [["GMDIShelf", "gShelf", "blV9o5qbDbM"], ["GMDIClaw", "gClaw", "KVqdgqrhDGw"], ["GMDIStreaming", "gStream", "nTzff48-G9M"]];
+    let at = 0;
+    root.innerHTML = `
+      <div class="gm">
+        <div class="gm-screen"></div>
+        <div class="gm-names">${PLUGINS.map(([n], i) => `<button type="button" data-i="${i}">${n}</button>`).join("")}</div>
+        <p class="gm-text"></p>
+        <a class="gm-more" target="_blank" rel="noopener"></a>
+      </div>`;
+    const screen = root.querySelector(".gm-screen"), names = [...root.querySelectorAll(".gm-names button")];
+    const text = root.querySelector(".gm-text"), more = root.querySelector(".gm-more");
+
+    function words() {
+      const [name, key] = PLUGINS[at];
+      text.textContent = t(key);
+      more.textContent = t("gMore");
+      more.href = `https://gmdidevelopment.store/plugins#${name.toLowerCase()}`;
+      screen.querySelector("button")?.setAttribute("aria-label", t("gPlay", name));
+    }
+    function show(i) {
+      at = i;
+      names.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+      screen.innerHTML = `<button type="button"><img src="assets/demo/${PLUGINS[i][0].toLowerCase()}.webp" alt="" width="960" height="540"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31"/><path d="M26 21.5v21L43.5 32z"/></svg></button>`;
+      screen.firstChild.addEventListener("click", play);
+      words();
+    }
+    function play() {
+      const [name, , id] = PLUGINS[at];
+      const f = Object.assign(document.createElement("iframe"), {
+        title: name, allow: "autoplay; encrypted-media; fullscreen; picture-in-picture", allowFullscreen: true,
+        referrerPolicy: "strict-origin-when-cross-origin",
+        src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&hl=${lang()}`,
+      });
+      screen.replaceChildren(f);
+      f.focus();
+    }
+    names.forEach((b, i) => b.addEventListener("click", () => { if (i !== at || !screen.querySelector("iframe")) show(i); }));
+    show(0);
+    return { note: "gNote", fluid: true, start() {}, stop() { show(at); }, relabel: words };      // closing also stops the video
+  }
+
+  const DEMOS = { gmdi, wifora, accelero, tombola, undercover };
 })();
